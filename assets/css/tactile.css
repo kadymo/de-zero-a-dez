@@ -1,0 +1,553 @@
+/* Warm Tactile UI Design System — De Zero a Dez */
+
+:root {
+    --font-app: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    --warm-bg: #1c1a17;
+    --warm-surface: #25221e;
+    --warm-surface-raised: #312c26;
+    --warm-surface-recessed: #191714;
+    --warm-border: #4a4339;
+    --warm-border-strong: #60574a;
+    --warm-cream: #faf8f5;
+    --warm-sand: #f5f2ec;
+    --warm-ink: #23201c;
+    --warm-muted-on-light: #5c564e;
+    --warm-muted-on-dark: #aba193;
+    --brand-yellow: #eab308;
+    --brand-yellow-hover: #f2be1a;
+    --brand-yellow-edge: #9a6f04;
+    --brand-yellow-border: #b88706;
+}
+
+/* Smooth focus styling — never browser default blue */
+*:focus-visible {
+    outline: none;
+}
+
+/* ==========================================================================
+   Tactile Buttons
+   ========================================================================== */
+
+/* Primary Brand Yellow Tactile Button — Inner tactile shadows ONLY (no outer drop shadow) */
+.tactile-btn-primary {
+    background-color: var(--brand-yellow) !important;
+    color: var(--warm-ink) !important;
+    border: 1.5px solid var(--brand-yellow-border) !important;
+    border-radius: 12px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -3px 0 rgba(133, 92, 4, 0.55) !important;
+    transition:
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease,
+        border-color 140ms ease !important;
+}
+
+.tactile-btn-primary:hover:not(:disabled) {
+    background-color: var(--brand-yellow-hover) !important;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -3.5px 0 rgba(133, 92, 4, 0.58) !important;
+}
+
+.tactile-btn-primary:active:not(:disabled) {
+    transform: translateY(1.5px);
+    box-shadow:
+        inset 0 2px 3px rgba(96, 65, 2, 0.45),
+        inset 0 -1px 0 rgba(133, 92, 4, 0.35) !important;
+}
+
+.tactile-btn-primary:focus-visible {
+    outline: 2px solid rgba(234, 179, 8, 0.65);
+    outline-offset: 2px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -3px 0 rgba(133, 92, 4, 0.55) !important;
+}
+
+.tactile-btn-primary:disabled {
+    opacity: 0.55;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        inset 0 -2px 0 rgba(133, 92, 4, 0.35) !important;
+}
+
+/* Compact Primary Tactile Button (e.g. "Classificar" CTA on cards) — Inner shadows only */
+.tactile-btn-classify {
+    background-color: var(--brand-yellow) !important;
+    color: var(--warm-ink) !important;
+    border: 1.5px solid var(--brand-yellow-border) !important;
+    border-radius: 10px;
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -2.5px 0 rgba(133, 92, 4, 0.52) !important;
+    transition:
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease !important;
+}
+
+.tactile-btn-classify:hover {
+    background-color: var(--brand-yellow-hover) !important;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -3px 0 rgba(133, 92, 4, 0.56) !important;
+}
+
+.tactile-btn-classify:active {
+    transform: translateY(1.5px);
+    box-shadow:
+        inset 0 2px 3px rgba(96, 65, 2, 0.42),
+        inset 0 -1px 0 rgba(133, 92, 4, 0.32) !important;
+}
+
+.tactile-btn-classify:focus-visible {
+    outline: 2px solid rgba(234, 179, 8, 0.65);
+    outline-offset: 2px;
+}
+
+/* Warm Cream Tactile Button (e.g. "Entrar com Google") */
+.tactile-btn-cream {
+    background-color: var(--warm-cream) !important;
+    color: var(--warm-ink) !important;
+    border: 1.5px solid #d7cebf !important;
+    border-radius: 12px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 3px 0 #b8ae9d,
+        0 6px 14px rgba(14, 12, 9, 0.3) !important;
+    transition:
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease !important;
+}
+
+.tactile-btn-cream:hover:not(:disabled) {
+    background-color: var(--warm-sand) !important;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 4px 0 #b8ae9d,
+        0 8px 18px rgba(14, 12, 9, 0.36) !important;
+}
+
+.tactile-btn-cream:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 1px 0 #b8ae9d !important;
+}
+
+.tactile-btn-cream:focus-visible {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 3px 0 #b8ae9d,
+        0 0 0 3px rgba(234, 179, 8, 0.38) !important;
+}
+
+/* Secondary & Pagination Tactile Button (Warm Sand-Charcoal Keycap) */
+.tactile-btn-secondary {
+    background-color: #322d26 !important;
+    color: #f5f2ec !important;
+    border: 1.5px solid #4c453b !important;
+    border-radius: 11px;
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.12),
+        0 3px 0 #161411,
+        0 4px 10px rgba(12, 10, 8, 0.26) !important;
+    transition:
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease !important;
+}
+
+.tactile-btn-secondary:hover:not(:disabled) {
+    background-color: #3c362e !important;
+    border-color: #62584b !important;
+    color: #faf8f5 !important;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.16),
+        0 4px 0 #161411,
+        0 6px 14px rgba(12, 10, 8, 0.32) !important;
+}
+
+.tactile-btn-secondary:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.06),
+        0 1px 0 #161411 !important;
+}
+
+.tactile-btn-secondary:focus-visible {
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.12),
+        0 3px 0 #161411,
+        0 0 0 3px rgba(234, 179, 8, 0.32) !important;
+}
+
+.tactile-btn-secondary:disabled {
+    opacity: 0.45;
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.06),
+        0 2px 0 #161411 !important;
+}
+
+/* Danger / Destructive Tactile Button */
+.tactile-btn-danger {
+    background-color: #3c2220 !important;
+    color: #fca5a5 !important;
+    border: 1.5px solid #6b3430 !important;
+    border-radius: 11px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 220, 220, 0.12),
+        0 3px 0 #1d0f0e,
+        0 4px 10px rgba(18, 9, 8, 0.28) !important;
+    transition:
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease,
+        border-color 140ms ease !important;
+}
+
+.tactile-btn-danger:hover:not(:disabled) {
+    background-color: #4d2926 !important;
+    border-color: #8b403a !important;
+    color: #fecaca !important;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 220, 220, 0.16),
+        0 4px 0 #1d0f0e,
+        0 6px 14px rgba(18, 9, 8, 0.34) !important;
+}
+
+.tactile-btn-danger:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 220, 220, 0.06),
+        0 1px 0 #1d0f0e !important;
+}
+
+.tactile-btn-danger:focus-visible {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 220, 220, 0.12),
+        0 3px 0 #1d0f0e,
+        0 0 0 3px rgba(239, 68, 68, 0.32) !important;
+}
+
+.tactile-btn-danger-solid {
+    background-color: #b9382e !important;
+    color: #faf8f5 !important;
+    border: 1.5px solid #8c261f !important;
+    border-radius: 11px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 3px 0 #6b1a14,
+        0 5px 12px rgba(107, 26, 20, 0.28) !important;
+    transition:
+        transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease !important;
+}
+
+.tactile-btn-danger-solid:hover:not(:disabled) {
+    background-color: #cc4136 !important;
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 4px 0 #6b1a14,
+        0 7px 16px rgba(107, 26, 20, 0.34) !important;
+}
+
+.tactile-btn-danger-solid:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 1px 0 #6b1a14 !important;
+}
+
+/* ==========================================================================
+   Recessed Tactile Inputs & File Inputs
+   ========================================================================== */
+
+input.tactile-input,
+.tactile-input {
+    font-family: var(--font-app) !important;
+    background-color: var(--warm-surface-recessed) !important;
+    color: #f5f2ec !important;
+    border: 1.5px solid var(--warm-border) !important;
+    border-radius: 12px !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    box-shadow:
+        inset 0 2px 6px rgba(8, 6, 4, 0.58),
+        inset 0 1px 2px rgba(40, 35, 28, 0.3),
+        0 1px 0 rgba(250, 248, 245, 0.08) !important;
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background-color 180ms ease !important;
+}
+
+input.tactile-input:hover:not(:disabled),
+.tactile-input:hover:not(:disabled) {
+    border-color: var(--warm-border-strong) !important;
+    background-color: #1d1a16 !important;
+}
+
+input.tactile-input:focus,
+.tactile-input:focus {
+    outline: none !important;
+    border-color: var(--brand-yellow) !important;
+    background-color: #161411 !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    box-shadow:
+        inset 0 2px 6px rgba(8, 6, 4, 0.6),
+        0 0 0 3.5px rgba(234, 179, 8, 0.24) !important;
+}
+
+/* Prominent recessed search bar on the Home page */
+input.tactile-search-input {
+    background-color: #211e1a !important;
+    border: 1.5px solid #524a3f !important;
+    box-shadow:
+        inset 0 2.5px 7px rgba(8, 6, 4, 0.62),
+        inset 0 1px 2px rgba(40, 35, 28, 0.35),
+        0 1px 0 rgba(250, 248, 245, 0.09) !important;
+}
+
+input.tactile-search-input:hover:not(:disabled) {
+    border-color: #695f51 !important;
+    background-color: #24201c !important;
+}
+
+input.tactile-search-input:focus {
+    border-color: var(--brand-yellow) !important;
+    background-color: #1a1714 !important;
+    box-shadow:
+        inset 0 2.5px 6px rgba(8, 6, 4, 0.65),
+        0 0 0 3.5px rgba(234, 179, 8, 0.26) !important;
+}
+
+/* File input button ("Browse..." / "Escolher arquivo") — enforce Poppins font + tactile styling */
+input[type="file"] {
+    font-family: var(--font-app) !important;
+}
+
+input[type="file"]::file-selector-button,
+.tactile-input::file-selector-button {
+    font-family: var(--font-app) !important;
+    background-color: #322d26;
+    color: #f5f2ec;
+    border: 1.5px solid #4c453b;
+    border-radius: 8px;
+    padding: 0.28rem 0.75rem;
+    margin-right: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.14),
+        0 2px 0 #161411;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        transform 120ms ease;
+}
+
+input[type="file"]::-webkit-file-upload-button,
+.tactile-input::-webkit-file-upload-button {
+    font-family: var(--font-app) !important;
+    background-color: #322d26;
+    color: #f5f2ec;
+    border: 1.5px solid #4c453b;
+    border-radius: 8px;
+    padding: 0.28rem 0.75rem;
+    margin-right: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.14),
+        0 2px 0 #161411;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        transform 120ms ease;
+}
+
+input[type="file"]::file-selector-button:hover,
+.tactile-input::file-selector-button:hover,
+input[type="file"]::-webkit-file-upload-button:hover,
+.tactile-input::-webkit-file-upload-button:hover {
+    background-color: #3c362e;
+    border-color: #62584b;
+}
+
+/* ==========================================================================
+   Soft Skeuomorphism Tactile Effect for Item Photos
+   ========================================================================== */
+
+.tactile-item-cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid rgba(250, 248, 245, 0.14);
+    box-shadow:
+        0 4px 10px rgba(10, 8, 5, 0.45),
+        0 1.5px 0 rgba(10, 8, 5, 0.65);
+    transition:
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease;
+}
+
+.tactile-item-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 5;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.15) 0%,
+        rgba(255, 255, 255, 0) 26%,
+        rgba(12, 10, 7, 0) 76%,
+        rgba(12, 10, 7, 0.2) 100%
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1.5px 0 rgba(10, 8, 5, 0.38),
+        inset 1px 0 0 rgba(255, 255, 255, 0.12),
+        inset -1px 0 0 rgba(10, 8, 5, 0.2);
+}
+
+.tactile-item-cover:hover {
+    transform: translateY(-2px) scale(1.04);
+    border-color: rgba(250, 248, 245, 0.28);
+    box-shadow:
+        0 8px 18px rgba(10, 8, 5, 0.52),
+        0 2px 0 rgba(10, 8, 5, 0.68);
+}
+
+/* Smooth SortableJS / vuedraggable microinteraction states */
+.ranking-drag-ghost .tactile-item-cover {
+    opacity: 0.35;
+    transform: scale(0.94);
+    border-color: rgba(234, 179, 8, 0.65);
+    box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.28);
+}
+
+.ranking-drag-chosen .tactile-item-cover {
+    transform: scale(1.05);
+    border-color: rgba(234, 179, 8, 0.85);
+    box-shadow:
+        0 12px 24px rgba(10, 8, 5, 0.6),
+        0 0 0 2px rgba(234, 179, 8, 0.35);
+}
+
+.ranking-drag-active .tactile-item-cover {
+    opacity: 0.95;
+    transform: scale(1.05) rotate(1.5deg);
+    border-color: rgba(234, 179, 8, 0.9);
+    box-shadow: 0 16px 32px rgba(10, 8, 5, 0.68);
+}
+
+/* ==========================================================================
+   Tactile Template Cards, Pills & Warm Surfaces
+   ========================================================================== */
+
+.tactile-card {
+    background-color: var(--warm-surface);
+    border: 1.5px solid #3c362e;
+    border-radius: 16px;
+    box-shadow:
+        0 6px 20px rgba(16, 13, 9, 0.36),
+        0 2px 0 rgba(14, 11, 8, 0.55),
+        inset 0 1px 0 rgba(250, 248, 245, 0.06);
+    transition:
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms ease;
+}
+
+.tactile-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(234, 179, 8, 0.52);
+    box-shadow:
+        0 14px 30px rgba(16, 13, 9, 0.46),
+        0 4px 0 rgba(14, 11, 8, 0.45),
+        0 0 0 1px rgba(234, 179, 8, 0.15),
+        inset 0 1px 0 rgba(250, 248, 245, 0.1);
+}
+
+.tactile-surface {
+    background-color: var(--warm-surface);
+    border: 1.5px solid #3c362e;
+    box-shadow:
+        0 8px 24px rgba(15, 12, 8, 0.34),
+        inset 0 1px 0 rgba(250, 248, 245, 0.06);
+}
+
+.tactile-well {
+    background-color: var(--warm-surface-recessed);
+    border: 1.5px solid #363029;
+    box-shadow:
+        inset 0 2px 6px rgba(10, 8, 5, 0.45),
+        0 1px 0 rgba(250, 248, 245, 0.04);
+}
+
+/* Tactile Discreet Pills (Item & Ranking counts) */
+.tactile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 9999px;
+    padding: 0.2rem 0.625rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background-color: rgba(28, 26, 23, 0.88);
+    color: #ebe4d8;
+    border: 1.5px solid rgba(90, 81, 69, 0.75);
+    backdrop-filter: blur(8px);
+    box-shadow:
+        inset 0 1px 0 rgba(250, 248, 245, 0.12),
+        0 2px 6px rgba(12, 10, 7, 0.35);
+}
+
+.tactile-pill-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 9999px;
+    padding: 0.2rem 0.625rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background-color: rgba(44, 36, 18, 0.9);
+    color: #facc15;
+    border: 1.5px solid rgba(234, 179, 8, 0.48);
+    backdrop-filter: blur(8px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 245, 200, 0.16),
+        0 2px 6px rgba(12, 10, 7, 0.35);
+}
+
+/* Score Badge Tactile Finish (0-10 columns) */
+.tactile-score-badge {
+    border: 1.5px solid rgba(35, 32, 28, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 3px 0 rgba(28, 24, 19, 0.38);
+    font-variant-numeric: tabular-nums;
+}

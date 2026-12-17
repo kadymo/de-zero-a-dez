@@ -30,6 +30,8 @@ export default defineNuxtConfig({
         }
     },
 
+    css: ["~/assets/css/tactile.css"],
+
     devtools: { enabled: true },
     modules: [
         "@nuxt/ui",
