@@ -26,6 +26,21 @@ export default defineNuxtConfig({
                     name: "twitter:description",
                     content: "Site inspirado no programa De Zero a Dez e no site Tier Maker."
                 }
+            ],
+            link: [
+                {
+                    rel: "preconnect",
+                    href: "https://fonts.googleapis.com"
+                },
+                {
+                    rel: "preconnect",
+                    href: "https://fonts.gstatic.com",
+                    crossorigin: ""
+                },
+                {
+                    rel: "stylesheet",
+                    href: "https://fonts.googleapis.com/css2?family=Special+Gothic+Condensed+One&display=swap"
+                }
             ]
         }
     },
