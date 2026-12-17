@@ -68,9 +68,10 @@ model Template {
   description String
   isPublic    Boolean  @default(false)
   showCreator Boolean  @default(true)
-  cover       String
-  items       String[]
-  createdAt   DateTime @default(now())
+  cover        String
+  items        String[]
+  itemMetadata Json?
+  createdAt    DateTime @default(now())
 
   rankings Ranking[]
 
