@@ -2,6 +2,26 @@
 import draggable from "vuedraggable";
 import type { Modal, Upload } from "@/types";
 import { isVideoUrl, validateMediaFile } from "@/utils/media";
+import type { ItemCaptionData, ItemMetadataMap } from "@/utils/itemCaption";
+
+interface ExistingItemEntry {
+    id: string;
+    savedUrl: string;
+    originalUrl: string;
+    caption: ItemCaptionData | null;
+    captionedFile: File | null;
+    captionedPreviewUrl: string | null;
+    isDirty: boolean;
+}
+
+interface NewItemEntry {
+    id: string;
+    file: File;
+    url: string;
+    caption: ItemCaptionData | null;
+    captionedFile: File | null;
+    captionedPreviewUrl: string | null;
+}
 
 const props = defineProps<{
     method: "POST" | "PUT";
@@ -20,8 +40,8 @@ const templateDescription = ref("");
 const templateVisibility = ref(false);
 const templateShowCreator = ref(false);
 const templateCover = ref<File | null>(null);
-const existingItems = ref<string[]>([]);
-const newItemsList = ref<{ id: string; file: File; url: string }[]>([]);
+const existingItems = ref<ExistingItemEntry[]>([]);
+const newItemsList = ref<NewItemEntry[]>([]);
 
 const modalRef = inject<Modal>("modal")?.modal;
 
@@ -35,35 +55,55 @@ const handleClose = () => {
 const isUpdate = computed(() => props.method === "PUT");
 const targetTemplateId = computed(() => props.template?.id || props.templateId || (route.params.id as string));
 
+const hydrateExistingItems = (items: string[] = [], rawMetadata?: any): ExistingItemEntry[] => {
+    const metadata: ItemMetadataMap =
+        rawMetadata && typeof rawMetadata === "object" ? (rawMetadata as ItemMetadataMap) : {};
+
+    return items.map((savedUrl, index) => {
+        const meta = metadata[savedUrl];
+        return {
+            id: `existing-${index}-${savedUrl}`,
+            savedUrl,
+            originalUrl: meta?.originalUrl || savedUrl,
+            caption: meta?.captionText
+                ? { text: meta.captionText, themeId: meta.themeId }
+                : null,
+            captionedFile: null,
+            captionedPreviewUrl: null,
+            isDirty: false
+        };
+    });
+};
+
+const hydrateFromTemplate = (tpl: any) => {
+    templateName.value = tpl.name || "";
+    templateDescription.value = tpl.description || "";
+    templateVisibility.value = !!tpl.isPublic;
+    templateShowCreator.value = !!(tpl.isPublic && (tpl.showCreator ?? true));
+    existingItems.value = hydrateExistingItems(tpl.items || [], tpl.itemMetadata);
+};
+
 if (isUpdate.value) {
     if (props.template) {
-        templateName.value = props.template.name || "";
-        templateDescription.value = props.template.description || "";
-        templateVisibility.value = !!props.template.isPublic;
-        templateShowCreator.value = !!(props.template.isPublic && (props.template.showCreator ?? true));
-        existingItems.value = [...(props.template.items || [])];
+        hydrateFromTemplate(props.template);
     } else if (targetTemplateId.value) {
         const { data: templateData } = await useFetch(`/api/templates/${targetTemplateId.value}`);
 
         if (templateData.value) {
-            templateName.value = templateData.value.name;
-            templateDescription.value = templateData.value.description;
-            templateVisibility.value = !!templateData.value.isPublic;
-            templateShowCreator.value = !!(templateData.value.isPublic && ((templateData.value as any).showCreator ?? true));
-            existingItems.value = [...(templateData.value.items || [])];
+            hydrateFromTemplate(templateData.value);
         }
     }
 }
 
-watch(() => props.template, (newVal) => {
-    if (newVal) {
-        templateName.value = newVal.name || "";
-        templateDescription.value = newVal.description || "";
-        templateVisibility.value = !!newVal.isPublic;
-        templateShowCreator.value = !!(newVal.isPublic && (newVal.showCreator ?? true));
-        existingItems.value = [...(newVal.items || [])];
-    }
-}, { immediate: true });
+watch(
+    () => props.template,
+    (newVal) => {
+        if (newVal) {
+            hydrateFromTemplate(newVal);
+        }
+    },
+    { immediate: true }
+);
 
 watch(templateVisibility, (isPublic) => {
     if (!isPublic) {
@@ -71,8 +111,120 @@ watch(templateVisibility, (isPublic) => {
     }
 });
 
+// Cleanup blob URLs when unmounted
+onBeforeUnmount(() => {
+    for (const item of existingItems.value) {
+        if (item.captionedPreviewUrl) URL.revokeObjectURL(item.captionedPreviewUrl);
+    }
+    for (const item of newItemsList.value) {
+        URL.revokeObjectURL(item.url);
+        if (item.captionedPreviewUrl) URL.revokeObjectURL(item.captionedPreviewUrl);
+    }
+});
+
+const getExistingDisplayUrl = (item: ExistingItemEntry) => {
+    if (item.captionedPreviewUrl) return item.captionedPreviewUrl;
+    if (item.isDirty) return item.originalUrl;
+    return item.savedUrl;
+};
+
+const getNewDisplayUrl = (item: NewItemEntry) => {
+    return item.captionedPreviewUrl || item.url;
+};
+
+const isNewItemVideo = (item: NewItemEntry) => {
+    return item.file.type.startsWith("video/") || isVideoUrl(item.url);
+};
+
+// Caption Editor Modal state
+const captionModalOpen = ref(false);
+const captionTarget = ref<{
+    list: "existing" | "new";
+    id: string;
+    sourceUrl: string;
+    initialText: string;
+    initialThemeId?: string;
+    hasExistingCaption: boolean;
+    fileNameBase: string;
+} | null>(null);
+
+const openCaptionEditorForExisting = (item: ExistingItemEntry) => {
+    if (isVideoUrl(item.originalUrl)) return;
+    captionTarget.value = {
+        list: "existing",
+        id: item.id,
+        sourceUrl: item.originalUrl,
+        initialText: item.caption?.text || "",
+        initialThemeId: item.caption?.themeId,
+        hasExistingCaption: Boolean(item.caption),
+        fileNameBase: "item"
+    };
+    captionModalOpen.value = true;
+};
+
+const openCaptionEditorForNew = (item: NewItemEntry) => {
+    if (isNewItemVideo(item)) return;
+    captionTarget.value = {
+        list: "new",
+        id: item.id,
+        sourceUrl: item.url,
+        initialText: item.caption?.text || "",
+        initialThemeId: item.caption?.themeId,
+        hasExistingCaption: Boolean(item.caption),
+        fileNameBase: item.file.name
+    };
+    captionModalOpen.value = true;
+};
+
+const handleCaptionApply = (payload: { text: string; themeId: string; file: File; previewUrl: string }) => {
+    const target = captionTarget.value;
+    if (!target) return;
+
+    if (target.list === "existing") {
+        const entry = existingItems.value.find((i) => i.id === target.id);
+        if (!entry) return;
+        if (entry.captionedPreviewUrl) URL.revokeObjectURL(entry.captionedPreviewUrl);
+        entry.caption = { text: payload.text, themeId: payload.themeId };
+        entry.captionedFile = payload.file;
+        entry.captionedPreviewUrl = payload.previewUrl;
+        entry.isDirty = true;
+    } else {
+        const entry = newItemsList.value.find((i) => i.id === target.id);
+        if (!entry) return;
+        if (entry.captionedPreviewUrl) URL.revokeObjectURL(entry.captionedPreviewUrl);
+        entry.caption = { text: payload.text, themeId: payload.themeId };
+        entry.captionedFile = payload.file;
+        entry.captionedPreviewUrl = payload.previewUrl;
+    }
+};
+
+const handleCaptionRemove = () => {
+    const target = captionTarget.value;
+    if (!target) return;
+
+    if (target.list === "existing") {
+        const entry = existingItems.value.find((i) => i.id === target.id);
+        if (!entry) return;
+        if (entry.captionedPreviewUrl) URL.revokeObjectURL(entry.captionedPreviewUrl);
+        entry.caption = null;
+        entry.captionedFile = null;
+        entry.captionedPreviewUrl = null;
+        entry.isDirty = true;
+    } else {
+        const entry = newItemsList.value.find((i) => i.id === target.id);
+        if (!entry) return;
+        if (entry.captionedPreviewUrl) URL.revokeObjectURL(entry.captionedPreviewUrl);
+        entry.caption = null;
+        entry.captionedFile = null;
+        entry.captionedPreviewUrl = null;
+    }
+};
+
 const removeExistingItem = (index: number) => {
-    existingItems.value.splice(index, 1);
+    const [removed] = existingItems.value.splice(index, 1);
+    if (removed?.captionedPreviewUrl) {
+        URL.revokeObjectURL(removed.captionedPreviewUrl);
+    }
     toast.add({
         id: "item_removed",
         title: "Item removido.",
@@ -83,7 +235,11 @@ const removeExistingItem = (index: number) => {
 };
 
 const removeNewItem = (index: number) => {
-    URL.revokeObjectURL(newItemsList.value[index].url);
+    const item = newItemsList.value[index];
+    if (item) {
+        URL.revokeObjectURL(item.url);
+        if (item.captionedPreviewUrl) URL.revokeObjectURL(item.captionedPreviewUrl);
+    }
     newItemsList.value.splice(index, 1);
 };
 
@@ -95,7 +251,7 @@ const handleFileSelected = (e: InputEvent) => {
         templateCover.value = files[0];
     } else {
         const fileArr = Array.from(files);
-        const validFiles: { id: string; file: File; url: string }[] = [];
+        const validFiles: NewItemEntry[] = [];
 
         for (let i = 0; i < fileArr.length; i++) {
             const file = fileArr[i];
@@ -113,12 +269,32 @@ const handleFileSelected = (e: InputEvent) => {
             validFiles.push({
                 id: `${file.name}-${Date.now()}-${i}-${Math.random()}`,
                 file,
-                url: URL.createObjectURL(file)
+                url: URL.createObjectURL(file),
+                caption: null,
+                captionedFile: null,
+                captionedPreviewUrl: null
             });
         }
 
         newItemsList.value = [...newItemsList.value, ...validFiles];
     }
+};
+
+const uploadFileToCloudinary = async (file: File, resourceType: "image" | "auto" = "auto") => {
+    const formData = new FormData();
+    formData.append("upload_preset", "ml_default");
+    formData.append("folder", "De Zero a Dez");
+    formData.append("file", file);
+
+    const upload = await $fetch<Upload>(
+        `https://api.cloudinary.com/v1_1/dcxlgeobi/${resourceType}/upload`,
+        {
+            method: "POST",
+            body: formData
+        }
+    );
+
+    return upload?.secure_url;
 };
 
 const isSaving = ref(false);
@@ -193,37 +369,29 @@ const createTemplate = async () => {
     }
 
     try {
-        const formData = new FormData();
-        formData.append("upload_preset", "ml_default");
-        formData.append("folder", "De Zero a Dez");
-        formData.append("file", templateCover.value);
-
-        const coverUpload = await $fetch<Upload>(
-            "https://api.cloudinary.com/v1_1/dcxlgeobi/image/upload",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
+        const coverUrl = await uploadFileToCloudinary(templateCover.value, "image");
 
         const filesUrls: string[] = [];
-        for (let i = 0; i < newItemsList.value.length; i++) {
-            const itemFormData = new FormData();
-            itemFormData.append("upload_preset", "ml_default");
-            itemFormData.append("folder", "De Zero a Dez");
-            itemFormData.append("file", newItemsList.value[i].file);
+        const itemMetadata: ItemMetadataMap = {};
 
-            const fileUpload = await $fetch<Upload>(
-                "https://api.cloudinary.com/v1_1/dcxlgeobi/auto/upload",
-                {
-                    method: "POST",
-                    body: itemFormData
+        for (const item of newItemsList.value) {
+            const originalUrl = await uploadFileToCloudinary(item.file, "auto");
+            if (!originalUrl) continue;
+
+            if (item.captionedFile && item.caption) {
+                const captionedUrl = await uploadFileToCloudinary(item.captionedFile, "image");
+                if (captionedUrl) {
+                    filesUrls.push(captionedUrl);
+                    itemMetadata[captionedUrl] = {
+                        originalUrl,
+                        captionText: item.caption.text,
+                        themeId: item.caption.themeId
+                    };
+                    continue;
                 }
-            );
-
-            if (fileUpload?.secure_url) {
-                filesUrls.push(fileUpload.secure_url);
             }
+
+            filesUrls.push(originalUrl);
         }
 
         await $fetch(`/api/templates`, {
@@ -233,8 +401,9 @@ const createTemplate = async () => {
                 description: templateDescription.value,
                 isPublic: templateVisibility.value ? 1 : 0,
                 showCreator: templateVisibility.value && templateShowCreator.value ? 1 : 0,
-                coverUrl: coverUpload?.secure_url,
-                filesUrls
+                coverUrl,
+                filesUrls,
+                itemMetadata
             }
         });
 
@@ -273,23 +442,41 @@ const updateTemplate = async () => {
     try {
         let coverUrl;
         if (templateCover.value) {
-            const formData = new FormData();
-            formData.append("upload_preset", "ml_default");
-            formData.append("folder", "De Zero a Dez");
-            formData.append("file", templateCover.value);
-
-            const coverUpload = await $fetch<Upload>(
-                "https://api.cloudinary.com/v1_1/dcxlgeobi/image/upload",
-                {
-                    method: "POST",
-                    body: formData
-                }
-            );
-
-            coverUrl = coverUpload?.secure_url;
+            coverUrl = await uploadFileToCloudinary(templateCover.value, "image");
         }
 
-        let filesUrls: string[] = [];
+        const itemMetadata: ItemMetadataMap = {};
+        const resolvedExistingUrls: string[] = [];
+
+        for (const item of existingItems.value) {
+            if (item.isDirty) {
+                if (item.captionedFile && item.caption) {
+                    const captionedUrl = await uploadFileToCloudinary(item.captionedFile, "image");
+                    if (captionedUrl) {
+                        resolvedExistingUrls.push(captionedUrl);
+                        itemMetadata[captionedUrl] = {
+                            originalUrl: item.originalUrl,
+                            captionText: item.caption.text,
+                            themeId: item.caption.themeId
+                        };
+                        continue;
+                    }
+                }
+                // Caption removed: revert cleanly to the original uploaded URL
+                resolvedExistingUrls.push(item.originalUrl);
+            } else {
+                resolvedExistingUrls.push(item.savedUrl);
+                if (item.caption) {
+                    itemMetadata[item.savedUrl] = {
+                        originalUrl: item.originalUrl,
+                        captionText: item.caption.text,
+                        themeId: item.caption.themeId
+                    };
+                }
+            }
+        }
+
+        const filesUrls: string[] = [];
         if (newItemsList.value.length) {
             for (const item of newItemsList.value) {
                 const validation = validateMediaFile(item.file);
@@ -305,23 +492,24 @@ const updateTemplate = async () => {
                 }
             }
 
-            for (let i = 0; i < newItemsList.value.length; i++) {
-                const itemFormData = new FormData();
-                itemFormData.append("upload_preset", "ml_default");
-                itemFormData.append("folder", "De Zero a Dez");
-                itemFormData.append("file", newItemsList.value[i].file);
+            for (const item of newItemsList.value) {
+                const originalUrl = await uploadFileToCloudinary(item.file, "auto");
+                if (!originalUrl) continue;
 
-                const fileUpload = await $fetch<Upload>(
-                    "https://api.cloudinary.com/v1_1/dcxlgeobi/auto/upload",
-                    {
-                        method: "POST",
-                        body: itemFormData
+                if (item.captionedFile && item.caption) {
+                    const captionedUrl = await uploadFileToCloudinary(item.captionedFile, "image");
+                    if (captionedUrl) {
+                        filesUrls.push(captionedUrl);
+                        itemMetadata[captionedUrl] = {
+                            originalUrl,
+                            captionText: item.caption.text,
+                            themeId: item.caption.themeId
+                        };
+                        continue;
                     }
-                );
-
-                if (fileUpload?.secure_url) {
-                    filesUrls.push(fileUpload.secure_url);
                 }
+
+                filesUrls.push(originalUrl);
             }
         }
 
@@ -334,7 +522,8 @@ const updateTemplate = async () => {
                 showCreator: templateVisibility.value && templateShowCreator.value ? 1 : 0,
                 coverUrl,
                 filesUrls,
-                items: existingItems.value
+                items: resolvedExistingUrls,
+                itemMetadata
             }
         });
 
@@ -465,19 +654,19 @@ const handleSubmit = async () => {
                 />
             </UFormGroup>
 
-            <!-- Existing Items (Draggable for Reordering & Deletion) -->
+            <!-- Existing Items (Draggable for Reordering, Captioning & Deletion) -->
             <div v-if="isUpdate && existingItems.length" class="space-y-2 pt-1 pb-1">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <label class="text-xs font-bold text-warm-200 flex items-center gap-1.5 tabular-nums">
                         <UIcon name="i-heroicons-bars-3-20-solid" class="text-yellow-400" />
                         Itens Cadastrados ({{ existingItems.length }})
                     </label>
-                    <span class="text-[11px] text-warm-400">Arraste para reorganizar a ordem</span>
+                    <span class="text-[11px] text-warm-400">Arraste para ordenar • clique em Aa para legendar</span>
                 </div>
 
                 <draggable
                     v-model="existingItems"
-                    item-key="url"
+                    item-key="id"
                     :animation="200"
                     easing="cubic-bezier(0.22, 1, 0.36, 1)"
                     ghost-class="ranking-drag-ghost"
@@ -485,15 +674,50 @@ const handleSubmit = async () => {
                     tag="div"
                     class="tactile-well grid grid-cols-4 sm:grid-cols-5 gap-2 p-2.5 rounded-xl max-h-52 overflow-y-auto"
                 >
-                    <template #item="{ element: itemUrl, index }">
+                    <template #item="{ element: item, index }">
                         <div class="cursor-grab active:cursor-grabbing">
                             <div class="tactile-item-cover group aspect-square bg-warm-900">
-                                <video v-if="isVideoUrl(itemUrl)" :src="itemUrl" class="block w-full h-full object-cover pointer-events-none" muted preload="metadata" />
-                                <NuxtImg v-else :src="itemUrl" class="block w-full h-full object-cover pointer-events-none" quality="70" loading="lazy" />
+                                <video
+                                    v-if="isVideoUrl(item.originalUrl)"
+                                    :src="item.originalUrl"
+                                    class="block w-full h-full object-cover pointer-events-none"
+                                    muted
+                                    preload="metadata"
+                                />
+                                <img
+                                    v-else-if="item.captionedPreviewUrl"
+                                    :src="item.captionedPreviewUrl"
+                                    class="block w-full h-full object-cover pointer-events-none"
+                                />
+                                <NuxtImg
+                                    v-else
+                                    :src="getExistingDisplayUrl(item)"
+                                    class="block w-full h-full object-cover pointer-events-none"
+                                    quality="75"
+                                    loading="lazy"
+                                />
 
-                                <div v-if="isVideoUrl(itemUrl)" class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm">
+                                <div
+                                    v-if="isVideoUrl(item.originalUrl)"
+                                    class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                >
                                     <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
                                 </div>
+
+                                <button
+                                    v-else
+                                    type="button"
+                                    @click.stop="openCaptionEditorForExisting(item)"
+                                    class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold leading-tight border shadow-md transition-colors flex items-center gap-0.5"
+                                    :class="
+                                        item.caption
+                                            ? 'bg-yellow-400 hover:bg-yellow-300 text-ink border-yellow-600/60'
+                                            : 'bg-warm-950/90 hover:bg-warm-800 text-warm-100 border-warm-700/80'
+                                    "
+                                    :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
+                                >
+                                    Aa
+                                </button>
 
                                 <div class="absolute top-1 left-1 z-10 bg-warm-950/90 text-yellow-400 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums border border-warm-700/80 pointer-events-none">
                                     #{{ index + 1 }}
@@ -512,14 +736,14 @@ const handleSubmit = async () => {
                 </draggable>
             </div>
 
-            <!-- New Items Preview (Draggable for Reordering & Deletion) -->
+            <!-- New Items Preview (Draggable for Reordering, Captioning & Deletion) -->
             <div v-if="newItemsList.length" class="space-y-2 pt-1 pb-1">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <label class="text-xs font-bold text-warm-200 flex items-center gap-1.5 tabular-nums">
                         <UIcon name="i-heroicons-bars-3-20-solid" class="text-yellow-400" />
                         Novos Itens Selecionados ({{ newItemsList.length }})
                     </label>
-                    <span class="text-[11px] text-warm-400">Arraste para reorganizar antes de salvar</span>
+                    <span class="text-[11px] text-warm-400">Arraste para ordenar • clique em Aa para legendar</span>
                 </div>
 
                 <draggable
@@ -535,12 +759,40 @@ const handleSubmit = async () => {
                     <template #item="{ element: item, index }">
                         <div class="cursor-grab active:cursor-grabbing">
                             <div class="tactile-item-cover group aspect-square bg-warm-900">
-                                <video v-if="item.file.type.startsWith('video/') || isVideoUrl(item.url)" :src="item.url" class="block w-full h-full object-cover pointer-events-none" muted preload="metadata" />
-                                <img v-else :src="item.url" class="block w-full h-full object-cover pointer-events-none" />
+                                <video
+                                    v-if="isNewItemVideo(item)"
+                                    :src="item.url"
+                                    class="block w-full h-full object-cover pointer-events-none"
+                                    muted
+                                    preload="metadata"
+                                />
+                                <img
+                                    v-else
+                                    :src="getNewDisplayUrl(item)"
+                                    class="block w-full h-full object-cover pointer-events-none"
+                                />
 
-                                <div v-if="item.file.type.startsWith('video/') || isVideoUrl(item.url)" class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm">
+                                <div
+                                    v-if="isNewItemVideo(item)"
+                                    class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                >
                                     <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
                                 </div>
+
+                                <button
+                                    v-else
+                                    type="button"
+                                    @click.stop="openCaptionEditorForNew(item)"
+                                    class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold leading-tight border shadow-md transition-colors flex items-center gap-0.5"
+                                    :class="
+                                        item.caption
+                                            ? 'bg-yellow-400 hover:bg-yellow-300 text-ink border-yellow-600/60'
+                                            : 'bg-warm-950/90 hover:bg-warm-800 text-warm-100 border-warm-700/80'
+                                    "
+                                    :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
+                                >
+                                    Aa
+                                </button>
 
                                 <div class="absolute top-1 left-1 z-10 bg-warm-950/90 text-yellow-400 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums border border-warm-700/80 pointer-events-none">
                                     #{{ (isUpdate ? existingItems.length : 0) + index + 1 }}
@@ -617,8 +869,16 @@ const handleSubmit = async () => {
                 </UButton>
             </div>
         </form>
+
+        <ItemCaptionModal
+            v-model="captionModalOpen"
+            :source-url="captionTarget?.sourceUrl || ''"
+            :initial-text="captionTarget?.initialText"
+            :initial-theme-id="captionTarget?.initialThemeId"
+            :has-existing-caption="captionTarget?.hasExistingCaption"
+            :file-name-base="captionTarget?.fileNameBase"
+            @apply="handleCaptionApply"
+            @remove="handleCaptionRemove"
+        />
     </UCard>
 </template>
-
-
-
