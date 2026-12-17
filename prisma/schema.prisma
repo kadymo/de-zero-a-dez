@@ -67,6 +67,7 @@ model Template {
   name        String
   description String
   isPublic    Boolean  @default(false)
+  showCreator Boolean  @default(true)
   cover       String
   items       String[]
   createdAt   DateTime @default(now())

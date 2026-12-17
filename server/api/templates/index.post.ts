@@ -2,7 +2,7 @@ import { getServerSession } from "#auth";
 import { prisma } from "@/server/lib/prisma";
 
 export default defineEventHandler(async (event) => {
-    const { name, description, isPublic, coverUrl, filesUrls } = await readBody(event);
+    const { name, description, isPublic, showCreator, coverUrl, filesUrls } = await readBody(event);
 
     const session = await getServerSession(event);
 
@@ -18,12 +18,16 @@ export default defineEventHandler(async (event) => {
         }
     });
 
+    const isPublicBool = isPublic === 1 || isPublic === true;
+    const showCreatorBool = isPublicBool ? showCreator === 1 || showCreator === true : false;
+
     await prisma.template.create({
         data: {
             userId: user!.id,
             name,
             description,
-            isPublic: isPublic === 1 ? true : false,
+            isPublic: isPublicBool,
+            showCreator: showCreatorBool,
             cover: coverUrl,
             items: filesUrls
         }

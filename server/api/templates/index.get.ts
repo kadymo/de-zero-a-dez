@@ -38,8 +38,13 @@ export default defineEventHandler(async (event) => {
         prisma.template.count({ where })
     ]);
 
+    const sanitizedTemplates = templates.map((template) => ({
+        ...template,
+        user: template.showCreator ? template.user : null
+    }));
+
     return {
-        templates,
+        templates: sanitizedTemplates,
         total,
         page,
         limit,
