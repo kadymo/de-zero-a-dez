@@ -2,10 +2,11 @@
 import type { Template } from "@prisma/client";
 
 export interface ExtendedTemplate extends Template {
+    showCreator?: boolean;
     user?: {
         name?: string | null;
         image?: string | null;
-    };
+    } | null;
     _count?: {
         rankings?: number;
     };
@@ -17,71 +18,85 @@ defineProps<{
 }>();
 
 const emit = defineEmits(["edit"]);
+
+const shouldShowCreator = (template: ExtendedTemplate) => {
+    return template.showCreator !== false && Boolean(template.user?.name);
+};
 </script>
 
 <template>
     <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="template in templates" :key="template.id">
-            <div
-                class="group relative flex flex-col overflow-hidden rounded-2xl bg-zinc-900 border border-zinc-800/80 hover:border-yellow-500/50 transition-all duration-200 hover:shadow-lg hover:shadow-yellow-500/5 hover:-translate-y-0.5"
-            >
+        <li v-for="template in templates" :key="template.id" class="flex">
+            <div class="tactile-card group relative flex w-full flex-col overflow-hidden">
                 <TemplateCardButton v-if="action === 'delete'" :action="action" :templateId="template.id" />
 
-                <!-- Compact Image cover container -->
-                <NuxtLink :to="`/ranking/${template.id}`" class="relative h-44 w-full overflow-hidden bg-zinc-950 block">
+                <!-- Standardized 16:10 Image Cover Container -->
+                <NuxtLink
+                    :to="`/ranking/${template.id}`"
+                    class="relative aspect-[16/10] w-full overflow-hidden bg-warm-950 block border-b border-warm-800/80"
+                >
                     <NuxtImg
                         :src="template.cover"
                         :alt="template.name"
                         quality="75"
                         loading="lazy"
-                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                     />
-                    <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
-                    
-                    <!-- Visibility Badge (Public/Private) -->
-                    <div v-if="action === 'edit'" class="absolute top-2.5 left-2.5 flex items-center gap-1 rounded-md bg-zinc-950/90 px-2 py-0.5 text-xs font-semibold border border-zinc-800" :class="template.isPublic ? 'text-emerald-400' : 'text-amber-400'">
-                        <UIcon :name="template.isPublic ? 'i-heroicons-globe-alt-20-solid' : 'i-heroicons-lock-closed-20-solid'" class="h-3 w-3" />
-                        <span>{{ template.isPublic ? 'Público' : 'Privado' }}</span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#1C1A17]/85 via-[#1C1A17]/15 to-transparent" />
+
+                    <!-- Visibility Pill Badge (Public/Private) -->
+                    <div
+                        v-if="action === 'edit'"
+                        class="tactile-pill absolute top-2.5 left-2.5"
+                        :class="template.isPublic ? '!text-emerald-300 !border-emerald-500/40' : '!text-amber-300 !border-amber-500/40'"
+                    >
+                        <UIcon
+                            :name="template.isPublic ? 'i-heroicons-globe-alt-20-solid' : 'i-heroicons-lock-closed-20-solid'"
+                            class="h-3 w-3"
+                        />
+                        <span>{{ template.isPublic ? "Público" : "Privado" }}</span>
                     </div>
 
-                    <!-- Item Count Badge -->
-                    <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-md bg-zinc-950/80 px-2 py-0.5 text-xs font-medium text-zinc-300 border border-zinc-800">
-                        <UIcon name="i-heroicons-photo-20-solid" class="h-3 w-3 text-yellow-500" />
+                    <!-- Item Count Tactile Pill -->
+                    <div class="tactile-pill absolute bottom-2.5 left-2.5">
+                        <UIcon name="i-heroicons-photo-20-solid" class="h-3 w-3 text-yellow-400" />
                         <span>{{ template.items?.length || 0 }} itens</span>
                     </div>
 
-                    <!-- Rankings Count Badge -->
-                    <div v-if="template._count?.rankings" class="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-md bg-yellow-500/20 px-2 py-0.5 text-xs font-medium text-yellow-400 border border-yellow-500/30">
+                    <!-- Rankings Count Tactile Pill -->
+                    <div v-if="template._count?.rankings" class="tactile-pill-brand absolute bottom-2.5 right-2.5">
                         <UIcon name="i-heroicons-sparkles-20-solid" class="h-3 w-3" />
                         <span>{{ template._count.rankings }} rankings</span>
                     </div>
                 </NuxtLink>
 
-                <!-- Compact Content -->
-                <div class="flex flex-col justify-between p-4">
-                    <NuxtLink :to="`/ranking/${template.id}`">
-                        <h3 class="text-base font-bold text-zinc-100 group-hover:text-yellow-400 transition-colors line-clamp-1">
+                <!-- Card Body -->
+                <div class="flex flex-1 flex-col justify-between p-4">
+                    <NuxtLink :to="`/ranking/${template.id}`" class="block">
+                        <h3 class="text-base font-bold text-warm-50 group-hover:text-yellow-400 transition-colors line-clamp-2 leading-snug">
                             {{ template.name }}
                         </h3>
-                        <p v-if="template.description" class="mt-1 text-xs text-zinc-400 line-clamp-2 leading-snug">
+                        <p v-if="template.description" class="mt-1.5 text-xs text-warm-400 line-clamp-2 leading-relaxed">
                             {{ template.description }}
                         </p>
                     </NuxtLink>
 
-                    <div class="mt-3 flex items-center justify-between border-t border-zinc-800/80 pt-2.5 text-xs text-zinc-400">
-                        <div class="flex items-center gap-1.5">
+                    <div class="mt-4 flex items-center justify-between gap-2 border-t border-warm-700/60 pt-3 text-xs text-warm-400">
+                        <div class="flex items-center gap-1.5 min-w-0">
                             <UAvatar
-                                v-if="template.user?.image"
+                                v-if="shouldShowCreator(template) && template.user?.image"
                                 :src="template.user.image"
                                 :alt="template.user.name || ''"
                                 size="3xs"
-                                class="ring-1 ring-zinc-700"
+                                class="ring-1 ring-warm-600"
                             />
-                            <UIcon v-else name="i-heroicons-user-circle-20-solid" class="h-3.5 w-3.5 text-zinc-500" />
-                            <span class="truncate max-w-[110px]">{{ template.user?.name || "Comunidade" }}</span>
+                            <UIcon v-else name="i-heroicons-user-circle-20-solid" class="h-4 w-4 text-warm-500 shrink-0" />
+                            <span class="truncate max-w-[115px] font-medium text-warm-400">
+                                {{ shouldShowCreator(template) ? template.user?.name : "Comunidade" }}
+                            </span>
                         </div>
 
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 shrink-0">
                             <UButton
                                 v-if="action === 'edit'"
                                 @click.prevent.stop="emit('edit', template)"
@@ -89,11 +104,11 @@ const emit = defineEmits(["edit"]);
                                 variant="ghost"
                                 size="xs"
                                 icon="i-heroicons-pencil-square-20-solid"
-                                class="rounded-lg text-zinc-300 hover:text-zinc-100 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 font-semibold"
+                                class="tactile-btn-secondary !py-1.5 !px-2.5 font-semibold"
                             />
                             <NuxtLink
                                 :to="`/ranking/${template.id}`"
-                                class="inline-flex items-center gap-1 font-semibold text-yellow-500 hover:text-yellow-400 transition-colors text-xs"
+                                class="tactile-btn-classify inline-flex items-center gap-1 px-3 py-1.5 font-bold text-xs"
                             >
                                 Classificar
                                 <UIcon name="i-heroicons-arrow-right-20-solid" class="h-3.5 w-3.5" />
@@ -105,6 +120,3 @@ const emit = defineEmits(["edit"]);
         </li>
     </ul>
 </template>
-
-
-
