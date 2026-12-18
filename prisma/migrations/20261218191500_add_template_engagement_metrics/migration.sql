@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "templates"
+ADD COLUMN     "views" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "shares" INTEGER NOT NULL DEFAULT 0;

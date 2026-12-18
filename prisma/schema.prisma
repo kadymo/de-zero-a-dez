@@ -71,6 +71,8 @@ model Template {
   cover        String
   items        String[]
   itemMetadata Json?
+  views        Int      @default(0)
+  shares       Int      @default(0)
   createdAt    DateTime @default(now())
 
   rankings Ranking[]
