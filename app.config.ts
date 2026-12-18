@@ -41,12 +41,19 @@ export default defineAppConfig({
             rounded: "rounded-2xl",
             background: "bg-warm-900",
             divide: "divide-y divide-warm-700/70",
-            ring: "ring-1 ring-warm-700/80"
+            ring: "ring-1 ring-warm-700/80",
+            header: {
+                padding: "px-3.5 py-3.5 sm:px-6 sm:py-5"
+            },
+            body: {
+                padding: "px-3.5 py-4 sm:p-6"
+            }
         },
 
         modal: {
             rounded: "rounded-2xl",
             background: "bg-warm-900",
+            padding: "p-2.5 sm:p-4",
             overlay: {
                 background: "bg-[#12100E]/80 backdrop-blur-sm"
             }

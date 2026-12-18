@@ -314,63 +314,64 @@ const getItemKey = (item: any) => item;
             <div>
                 <Header />
 
-                <main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6" v-if="template">
+                <main class="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-6" v-if="template">
                     <!-- Top Navigation & Theme Title -->
-                    <div class="tactile-surface mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl">
-                        <div class="flex items-center gap-4">
+                    <div class="tactile-surface mb-4 sm:mb-6 flex flex-row items-center justify-between gap-2.5 sm:gap-4 p-3 sm:p-5 rounded-xl sm:rounded-2xl">
+                        <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
                             <UButton
                                 to="/"
                                 icon="i-heroicons-arrow-left-20-solid"
                                 variant="ghost"
-                                size="md"
-                                class="tactile-btn-secondary !p-2.5"
+                                size="sm"
+                                class="tactile-btn-secondary !p-2 sm:!p-2.5 shrink-0"
                             />
                             <NuxtImg
                                 v-if="template.cover"
                                 :src="template.cover"
-                                class="w-12 h-12 rounded-xl object-cover border-[1.5px] border-warm-700/80 shadow-sm"
+                                class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl object-cover border-[1.5px] border-warm-700/80 shadow-sm shrink-0"
                             />
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-[0.06em] text-yellow-400 flex items-center gap-1.5">
-                                    <UIcon name="i-heroicons-chart-bar-20-solid" class="w-3.5 h-3.5" /> Tema
+                            <div class="min-w-0">
+                                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-yellow-400 flex items-center gap-1">
+                                    <UIcon name="i-heroicons-chart-bar-20-solid" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" /> Tema
                                 </span>
-                                <h1 class="text-xl sm:text-2xl font-extrabold text-warm-50 leading-tight">
+                                <h1 class="text-sm sm:text-xl md:text-2xl font-extrabold text-warm-50 leading-tight line-clamp-2">
                                     {{ template.name }}
                                 </h1>
                             </div>
                         </div>
 
                         <!-- Reset Button -->
-                        <div class="flex items-center gap-3 self-end md:self-auto">
+                        <div class="flex items-center shrink-0">
                             <UButton
                                 @click="resetRanking"
                                 icon="i-heroicons-arrow-path-20-solid"
-                                label="Reiniciar"
                                 variant="ghost"
-                                size="sm"
-                                class="tactile-btn-secondary px-4 py-2 font-semibold"
-                            />
+                                size="xs"
+                                class="tactile-btn-secondary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold"
+                            >
+                                <span class="hidden sm:inline">Reiniciar</span>
+                            </UButton>
                         </div>
                     </div>
 
                     <!-- Ranking Grid Section: Horizontal Columns 0 to 10 -->
-                    <div class="space-y-6">
+                    <div class="space-y-4 sm:space-y-6">
                         <!-- Score Columns (0 to 10 Side by Side Horizontally) -->
-                        <div class="tactile-surface rounded-2xl p-4">
+                        <div class="tactile-surface rounded-xl sm:rounded-2xl p-2.5 sm:p-4">
                             <draggable
                                 v-model="columns"
                                 :animation="200"
                                 easing="cubic-bezier(0.22, 1, 0.36, 1)"
                                 item-key="index"
                                 tag="div"
-                                class="flex flex-row justify-between gap-2 sm:gap-3 overflow-x-auto min-h-[380px] pb-2"
+                                class="flex flex-row justify-between gap-1.5 sm:gap-3 overflow-x-auto min-h-[250px] sm:min-h-[380px] pb-1.5 sm:pb-2"
                             >
                                 <template #item="{ element }">
-                                    <div class="tactile-well flex flex-col flex-1 min-w-[84px] sm:min-w-[102px] items-center gap-2.5 rounded-xl p-2">
+                                    <div class="tactile-well flex flex-col flex-1 min-w-[66px] sm:min-w-[96px] md:min-w-[102px] items-center gap-1.5 sm:gap-2.5 rounded-lg sm:rounded-xl p-1.5 sm:p-2">
                                         <!-- Score Header Badge (0-10) -->
                                         <div
                                             :class="getScoreColorClass(element.index)"
-                                            class="w-full py-2 rounded-[10px] text-center font-black text-xl sm:text-2xl flex-shrink-0 tabular-nums"
+                                            class="w-full py-1 sm:py-2 rounded-lg sm:rounded-[10px] text-center font-black text-base sm:text-xl md:text-2xl flex-shrink-0 tabular-nums"
                                         >
                                             {{ element.index }}
                                         </div>
@@ -386,7 +387,7 @@ const getItemKey = (item: any) => item;
                                             drag-class="ranking-drag-active"
                                             tag="ul"
                                             group="items"
-                                            class="w-full flex-1 flex flex-col items-center gap-2 min-h-[320px] p-1 rounded-lg border border-dashed border-zinc-800 bg-zinc-900/40 overflow-y-auto"
+                                            class="w-full flex-1 flex flex-col items-center gap-1.5 sm:gap-2 min-h-[200px] sm:min-h-[320px] p-1 rounded-lg border border-dashed border-zinc-800 bg-zinc-900/40 overflow-y-auto"
                                         >
                                             <template #item="{ element: item }">
                                                 <li
@@ -399,9 +400,9 @@ const getItemKey = (item: any) => item;
                                                             v-if="isVideoUrl(item)"
                                                             :src="item"
                                                             :class="{
-                                                                'h-20 w-20 sm:h-22 sm:w-22': aspectRatio === 'square',
-                                                                'aspect-[3/4] h-24 w-[72px] sm:h-26 sm:w-[78px]': aspectRatio === 'poster',
-                                                                'aspect-video h-14 w-24 sm:h-16 sm:w-28': aspectRatio === 'widescreen'
+                                                                'h-14 w-14 sm:h-20 sm:w-20 md:h-22 md:w-22': aspectRatio === 'square',
+                                                                'aspect-[3/4] h-[72px] w-[54px] sm:h-24 sm:w-[72px] md:h-26 md:w-[78px]': aspectRatio === 'poster',
+                                                                'aspect-video h-10 w-[70px] sm:h-14 sm:w-24 md:h-16 md:w-28': aspectRatio === 'widescreen'
                                                             }"
                                                             class="block object-cover pointer-events-none"
                                                             muted
@@ -411,9 +412,9 @@ const getItemKey = (item: any) => item;
                                                             v-else
                                                             :src="item"
                                                             :class="{
-                                                                'h-20 w-20 sm:h-22 sm:w-22': aspectRatio === 'square',
-                                                                'aspect-[3/4] h-24 w-[72px] sm:h-26 sm:w-[78px]': aspectRatio === 'poster',
-                                                                'aspect-video h-14 w-24 sm:h-16 sm:w-28': aspectRatio === 'widescreen'
+                                                                'h-14 w-14 sm:h-20 sm:w-20 md:h-22 md:w-22': aspectRatio === 'square',
+                                                                'aspect-[3/4] h-[72px] w-[54px] sm:h-24 sm:w-[72px] md:h-26 md:w-[78px]': aspectRatio === 'poster',
+                                                                'aspect-video h-10 w-[70px] sm:h-14 sm:w-24 md:h-16 md:w-28': aspectRatio === 'widescreen'
                                                             }"
                                                             class="block object-cover pointer-events-none"
                                                             quality="75"
@@ -422,9 +423,9 @@ const getItemKey = (item: any) => item;
 
                                                         <div
                                                             v-if="isVideoUrl(item)"
-                                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-0.5 sm:p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
                                                         >
-                                                            <UIcon name="i-heroicons-play-solid" class="w-3.5 h-3.5" />
+                                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                                         </div>
                                                     </div>
                                                 </li>
@@ -436,22 +437,22 @@ const getItemKey = (item: any) => item;
                         </div>
 
                         <!-- Unranked Items Pool & Aspect Controls Header -->
-                        <div class="tactile-surface rounded-2xl p-5 space-y-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3.5 border-b border-warm-700/60">
+                        <div class="tactile-surface rounded-xl sm:rounded-2xl p-3 sm:p-5 space-y-3 sm:space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 sm:pb-3.5 border-b border-warm-700/60">
                                 <div>
-                                    <h3 class="text-base font-bold text-warm-50 flex items-center gap-2">
-                                        <UIcon name="i-heroicons-photo-20-solid" class="text-yellow-400" />
+                                    <h3 class="text-sm sm:text-base font-bold text-warm-50 flex items-center gap-2">
+                                        <UIcon name="i-heroicons-photo-20-solid" class="text-yellow-400 w-4 h-4 sm:w-5 sm:h-5" />
                                         Itens Disponíveis
-                                        <span class="tactile-pill !py-0.5 !px-2.5 !text-xs">
+                                        <span class="tactile-pill !py-0.5 !px-2 !text-[11px] sm:!text-xs">
                                             {{ displayedItems.length }}
                                         </span>
                                     </h3>
-                                    <p class="text-xs text-warm-400 mt-1">
+                                    <p class="text-[11px] sm:text-xs text-warm-400 mt-0.5 sm:mt-1">
                                         Arraste os itens para as colunas de 0 a 10 acima. Clique em um vídeo para assistir.
                                     </p>
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3">
                                     <!-- Aspect Ratio Controls -->
                                     <div class="tactile-well flex items-center gap-1 p-1 rounded-xl">
                                         <button
@@ -463,9 +464,9 @@ const getItemKey = (item: any) => item;
                                                     ? 'tactile-btn-classify !rounded-lg font-bold'
                                                     : 'text-warm-400 hover:text-warm-100 hover:bg-warm-800/60 rounded-lg'
                                             ]"
-                                            class="px-2.5 py-1.5 text-xs flex items-center gap-1.5 transition-all tabular-nums"
+                                            class="px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-all tabular-nums"
                                         >
-                                            <UIcon :name="option.icon" class="h-3.5 w-3.5" />
+                                            <UIcon :name="option.icon" class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                                             <span>{{ option.label.split(' ')[0] }}</span>
                                         </button>
                                     </div>
@@ -474,9 +475,9 @@ const getItemKey = (item: any) => item;
                                         @click="modal = true"
                                         label="Adicionar itens"
                                         variant="ghost"
-                                        size="sm"
+                                        size="xs"
                                         icon="i-heroicons-plus-20-solid"
-                                        class="tactile-btn-secondary px-4 py-2 font-semibold"
+                                        class="tactile-btn-secondary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold"
                                     />
                                 </div>
                             </div>
@@ -492,7 +493,7 @@ const getItemKey = (item: any) => item;
                                 drag-class="ranking-drag-active"
                                 tag="ul"
                                 group="items"
-                                class="tactile-well flex min-h-[110px] flex-wrap items-center gap-3 p-3.5 rounded-xl"
+                                class="tactile-well flex min-h-[84px] sm:min-h-[110px] flex-wrap items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl"
                             >
                                 <template #item="{ element: item }">
                                     <li
@@ -504,9 +505,9 @@ const getItemKey = (item: any) => item;
                                                 v-if="isVideoUrl(item)"
                                                 :src="item"
                                                 :class="{
-                                                    'h-20 w-20 sm:h-22 sm:w-22': aspectRatio === 'square',
-                                                    'aspect-[3/4] h-24 w-[72px] sm:h-26 sm:w-[78px]': aspectRatio === 'poster',
-                                                    'aspect-video h-14 w-24 sm:h-16 sm:w-28': aspectRatio === 'widescreen'
+                                                    'h-14 w-14 sm:h-20 sm:w-20 md:h-22 md:w-22': aspectRatio === 'square',
+                                                    'aspect-[3/4] h-[72px] w-[54px] sm:h-24 sm:w-[72px] md:h-26 md:w-[78px]': aspectRatio === 'poster',
+                                                    'aspect-video h-10 w-[70px] sm:h-14 sm:w-24 md:h-16 md:w-28': aspectRatio === 'widescreen'
                                                 }"
                                                 class="block object-cover pointer-events-none"
                                                 muted
@@ -516,9 +517,9 @@ const getItemKey = (item: any) => item;
                                                 v-else
                                                 :src="item"
                                                 :class="{
-                                                    'h-20 w-20 sm:h-22 sm:w-22': aspectRatio === 'square',
-                                                    'aspect-[3/4] h-24 w-[72px] sm:h-26 sm:w-[78px]': aspectRatio === 'poster',
-                                                    'aspect-video h-14 w-24 sm:h-16 sm:w-28': aspectRatio === 'widescreen'
+                                                    'h-14 w-14 sm:h-20 sm:w-20 md:h-22 md:w-22': aspectRatio === 'square',
+                                                    'aspect-[3/4] h-[72px] w-[54px] sm:h-24 sm:w-[72px] md:h-26 md:w-[78px]': aspectRatio === 'poster',
+                                                    'aspect-video h-10 w-[70px] sm:h-14 sm:w-24 md:h-16 md:w-28': aspectRatio === 'widescreen'
                                                 }"
                                                 class="block object-cover pointer-events-none"
                                                 quality="75"
@@ -527,9 +528,9 @@ const getItemKey = (item: any) => item;
 
                                             <div
                                                 v-if="isVideoUrl(item)"
-                                                class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                                class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-0.5 sm:p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
                                             >
-                                                <UIcon name="i-heroicons-play-solid" class="w-3.5 h-3.5" />
+                                                <UIcon name="i-heroicons-play-solid" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                             </div>
                                         </div>
                                     </li>
@@ -538,25 +539,27 @@ const getItemKey = (item: any) => item;
                         </div>
 
                         <!-- Bottom Action Bar -->
-                        <div class="tactile-surface sticky bottom-4 z-40 flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl backdrop-blur-xl !bg-warm-900/95">
+                        <div class="tactile-surface sticky bottom-2.5 sm:bottom-4 z-40 flex items-center justify-between gap-2 sm:gap-4 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl backdrop-blur-xl !bg-warm-900/95">
                             <UButton
                                 to="/"
-                                label="Voltar à Home"
                                 variant="ghost"
-                                size="md"
+                                size="sm"
                                 icon="i-heroicons-arrow-left-20-solid"
-                                class="tactile-btn-secondary px-4 font-semibold"
-                            />
+                                class="tactile-btn-secondary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold"
+                            >
+                                <span class="hidden sm:inline">Voltar à Home</span>
+                                <span class="sm:hidden">Voltar</span>
+                            </UButton>
 
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2 sm:gap-3">
                                 <UButton
                                     @click="handleShare"
                                     label="Compartilhar"
                                     variant="ghost"
-                                    size="md"
+                                    size="sm"
                                     icon="i-heroicons-share-20-solid"
                                     :loading="isExporting"
-                                    class="tactile-btn-secondary px-4 font-bold"
+                                    class="tactile-btn-secondary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold"
                                 />
 
                                 <UTooltip :text="!isAuthenticated ? 'Faça login para salvar um ranking' : ''">
@@ -564,12 +567,12 @@ const getItemKey = (item: any) => item;
                                         @click="saveRanking"
                                         label="Salvar"
                                         variant="solid"
-                                        size="md"
+                                        size="sm"
                                         color="primary"
                                         icon="i-heroicons-bookmark-20-solid"
                                         :loading="isSaving"
                                         :disabled="!isAuthenticated"
-                                        class="tactile-btn-primary px-6 font-bold"
+                                        class="tactile-btn-primary px-3.5 py-1.5 sm:px-6 sm:py-2 text-xs sm:text-sm font-bold"
                                     />
                                 </UTooltip>
                             </div>
