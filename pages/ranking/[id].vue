@@ -176,6 +176,32 @@ watch(
     { immediate: true }
 );
 
+const trackTemplateEngagement = (type: "view" | "share") => {
+    if (!process.client) return;
+    const id = String(route.params.id || "");
+    if (!id) return;
+
+    const storageKey = `dzd_${type}_${id}`;
+    try {
+        if (window.sessionStorage.getItem(storageKey)) return;
+        window.sessionStorage.setItem(storageKey, "1");
+    } catch {
+        // Ignore storage errors in restricted browsing modes
+    }
+
+    $fetch(`/api/templates/${id}/${type}`, { method: "POST" }).catch(() => {});
+};
+
+watch(
+    () => template.value?.id,
+    (id) => {
+        if (process.client && id) {
+            trackTemplateEngagement("view");
+        }
+    },
+    { immediate: true }
+);
+
 const modal = ref(false);
 const shareModal = ref(false);
 const videoModal = ref(false);
@@ -301,6 +327,7 @@ const handleShare = async () => {
         });
         exportedImage.value = dataUrl;
         shareModal.value = true;
+        trackTemplateEngagement("share");
     } catch (err) {
         console.error("Export image failed", err);
         toast.add({
@@ -795,11 +822,9 @@ const getItemKey = (item: any) => item;
                     <div class="fixed -left-[9999px] top-0 pointer-events-none z-[-100]">
                         <div
                             ref="exportCardRef"
-                            class="w-[1200px] bg-warm-950 p-8 text-warm-100 font-sans border-[1.5px] border-warm-700/80 rounded-3xl space-y-6 shadow-2xl"
                             class="w-[1280px] bg-warm-950 p-6 text-warm-100 font-sans border-[1.5px] border-warm-700/80 rounded-3xl space-y-6 shadow-2xl"
                         >
                             <!-- Poster Header -->
-                            <div class="border-b border-warm-700/60 pb-6">
                             <div class="border-b border-warm-700/60 pb-5">
                                 <div>
                                     <span class="text-xs font-bold uppercase tracking-[0.06em] text-yellow-400 block">
@@ -812,12 +837,10 @@ const getItemKey = (item: any) => item;
                             </div>
 
                             <!-- 11 Horizontal Score Columns (0 to 10) HD Poster Layout -->
-                            <div class="flex flex-row justify-between gap-3 p-4 rounded-2xl bg-warm-900 border-[1.5px] border-warm-700/70">
                             <div class="flex flex-row justify-between gap-2 p-3 rounded-2xl bg-warm-900 border-[1.5px] border-warm-700/70">
                                 <div
                                     v-for="col in columns"
                                     :key="col.index"
-                                    class="flex flex-col flex-1 min-w-[90px] items-center gap-2 rounded-xl bg-[#181613] p-2 border border-warm-700/60"
                                     class="flex flex-col flex-1 min-w-0 items-center gap-2 rounded-xl bg-[#181613] p-1.5 border border-warm-700/60"
                                 >
                                     <!-- Score Badge Header -->
@@ -829,7 +852,6 @@ const getItemKey = (item: any) => item;
                                     </div>
 
                                     <!-- Items inside column -->
-                                    <div class="w-full flex-1 flex flex-col items-center gap-2 min-h-[300px] p-1.5 rounded-lg border border-dashed border-zinc-800/60 bg-zinc-900/40">
                                     <div class="w-full flex-1 flex flex-col items-center gap-2 min-h-[300px] p-1 rounded-lg border border-dashed border-zinc-800/60 bg-zinc-900/40">
                                         <template v-for="item in col.items">
                                             <template v-if="item && item !== '/transparent.png'">
@@ -841,24 +863,13 @@ const getItemKey = (item: any) => item;
                                                     <video
                                                         v-if="isVideoUrl(item)"
                                                         :src="item"
-                                                        :class="{
-                                                            'h-16 w-16': aspectRatio === 'square',
-                                                            'aspect-[3/4] h-20 w-15': aspectRatio === 'poster',
-                                                            'aspect-video h-12 w-20': aspectRatio === 'widescreen'
-                                                        }"
                                                         :style="exportItemStyle"
                                                         class="block object-cover"
                                                         muted
                                                         preload="metadata"
                                                     />
-                                                    <img
                                                     <div
                                                         v-else
-                                                        :src="item"
-                                                        :class="{
-                                                            'h-16 w-16': aspectRatio === 'square',
-                                                            'aspect-[3/4] h-20 w-15': aspectRatio === 'poster',
-                                                            'aspect-video h-12 w-20': aspectRatio === 'widescreen'
                                                         role="img"
                                                         :style="{
                                                             ...exportItemStyle,
@@ -867,7 +878,6 @@ const getItemKey = (item: any) => item;
                                                             backgroundPosition: 'center',
                                                             backgroundRepeat: 'no-repeat'
                                                         }"
-                                                        class="block object-cover"
                                                     />
                                                 </div>
                                             </template>
