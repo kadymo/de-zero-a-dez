@@ -9,9 +9,44 @@ const toggleModal = () => {
 
 provide("modal", { modal, toggleModal });
 
-const page = ref(1);
-const search = ref("");
+const route = useRoute();
+const router = useRouter();
+
+const savedPage = useState<number>("home_templates_page", () => 1);
+const savedSearch = useState<string>("home_templates_search", () => "");
+
+const parseQueryPage = (raw: unknown): number | null => {
+    const num = Number.parseInt(String(raw ?? ""), 10);
+    return Number.isFinite(num) && num >= 1 ? num : null;
+};
+
+const initialQueryPage = parseQueryPage(route.query.page);
+const initialQuerySearch = typeof route.query.search === "string" ? route.query.search : null;
+
+const page = ref<number>(initialQueryPage ?? savedPage.value ?? 1);
+const search = ref<string>(initialQuerySearch ?? savedSearch.value ?? "");
 const debouncedSearch = refDebounced(search, 400);
+
+savedPage.value = page.value;
+savedSearch.value = search.value;
+
+const syncUrlQuery = () => {
+    if (!process.client) return;
+    const nextQuery: Record<string, string> = {};
+    if (page.value > 1) nextQuery.page = String(page.value);
+    if (debouncedSearch.value.trim()) nextQuery.search = debouncedSearch.value.trim();
+
+    const currentPage = typeof route.query.page === "string" ? route.query.page : undefined;
+    const currentSearch = typeof route.query.search === "string" ? route.query.search : undefined;
+
+    if (currentPage !== nextQuery.page || currentSearch !== nextQuery.search) {
+        router.replace({ query: nextQuery });
+    }
+};
+
+onMounted(() => {
+    syncUrlQuery();
+});
 
 const { data: response, pending } = await useFetch("/api/templates", {
     query: { search: debouncedSearch, page, limit: 15 },
@@ -22,12 +57,36 @@ const templates = computed(() => (response.value?.templates as any) || []);
 const totalTemplates = computed(() => response.value?.total || 0);
 const totalPages = computed(() => response.value?.totalPages || 1);
 
-watch(debouncedSearch, () => {
-    page.value = 1;
+watch(debouncedSearch, (newVal, oldVal) => {
+    savedSearch.value = newVal;
+    if (newVal !== oldVal) {
+        page.value = 1;
+        savedPage.value = 1;
+        syncUrlQuery();
+    }
 });
+
+watch(page, (newPage) => {
+    savedPage.value = newPage;
+    syncUrlQuery();
+});
+
+watch(
+    () => [route.query.page, route.query.search],
+    ([qPage, qSearch]) => {
+        const parsedPage = parseQueryPage(qPage);
+        if (parsedPage !== null && parsedPage !== page.value) {
+            page.value = parsedPage;
+        }
+        if (typeof qSearch === "string" && qSearch !== search.value) {
+            search.value = qSearch;
+        }
+    }
+);
 
 const handlePageChange = (newPage: number) => {
     page.value = newPage;
+    savedPage.value = newPage;
     window.scrollTo({ top: 0, behavior: "smooth" });
 };
 </script>
