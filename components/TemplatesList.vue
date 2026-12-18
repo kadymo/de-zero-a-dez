@@ -3,6 +3,8 @@ import type { Template } from "@prisma/client";
 
 export interface ExtendedTemplate extends Template {
     showCreator?: boolean;
+    views?: number;
+    shares?: number;
     user?: {
         name?: string | null;
         image?: string | null;
@@ -21,6 +23,13 @@ const emit = defineEmits(["edit"]);
 
 const shouldShowCreator = (template: ExtendedTemplate) => {
     return template.showCreator !== false && Boolean(template.user?.name);
+};
+
+const formatCompactCount = (value: number) => {
+    if (value >= 1000) {
+        return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1).replace(".", ",")}k`;
+    }
+    return String(value);
 };
 </script>
 
@@ -57,10 +66,20 @@ const shouldShowCreator = (template: ExtendedTemplate) => {
                         <span>{{ template.isPublic ? "Público" : "Privado" }}</span>
                     </div>
 
-                    <!-- Item Count Tactile Pill -->
-                    <div class="tactile-pill absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 !px-2 !py-0.5 sm:!px-2.5 !text-[11px]">
-                        <UIcon name="i-heroicons-photo-20-solid" class="h-3 w-3 text-yellow-400" />
-                        <span>{{ template.items?.length || 0 }} itens</span>
+                    <!-- Item Count & Views Tactile Pills -->
+                    <div class="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 flex items-center gap-1.5">
+                        <div class="tactile-pill !px-2 !py-0.5 sm:!px-2.5 !text-[11px]">
+                            <UIcon name="i-heroicons-photo-20-solid" class="h-3 w-3 text-yellow-400" />
+                            <span>{{ template.items?.length || 0 }} itens</span>
+                        </div>
+                        <div
+                            v-if="template.views && template.views > 0"
+                            class="tactile-pill !px-2 !py-0.5 sm:!px-2.5 !text-[11px]"
+                            :title="`${template.views} acessos`"
+                        >
+                            <UIcon name="i-heroicons-eye-20-solid" class="h-3 w-3 text-warm-300" />
+                            <span>{{ formatCompactCount(template.views) }}</span>
+                        </div>
                     </div>
 
                     <!-- Rankings Count Tactile Pill -->
