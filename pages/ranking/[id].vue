@@ -78,10 +78,12 @@ const validTemplateItems = computed(() => new Set([
 
 const cleanColumns = (colsList: any[]) => {
     const validSet = validTemplateItems.value;
-    return colsList.map((col: any) => ({
-        ...col,
-        items: (col.items || []).filter((itemUrl: string) => validSet.has(itemUrl))
-    }));
+    return [...colsList]
+        .sort((a: any, b: any) => a.index - b.index)
+        .map((col: any) => ({
+            ...col,
+            items: (col.items || []).filter((itemUrl: string) => validSet.has(itemUrl))
+        }));
 };
 
 watch([template, storedUploads], () => {
@@ -436,18 +438,14 @@ const getItemKey = (item: any) => item;
 
                     <!-- Ranking Grid Section: Horizontal Columns 0 to 10 -->
                     <div class="space-y-4 sm:space-y-6">
-                        <!-- Score Columns (0 to 10 Side by Side Horizontally) -->
+                        <!-- Score Columns (0 to 10 Side by Side Horizontally — Fixed Order) -->
                         <div class="tactile-surface rounded-xl sm:rounded-2xl p-2.5 sm:p-4">
-                            <draggable
-                                v-model="columns"
-                                :animation="200"
-                                easing="cubic-bezier(0.22, 1, 0.36, 1)"
-                                item-key="index"
-                                tag="div"
-                                class="flex flex-row justify-between gap-1.5 sm:gap-3 overflow-x-auto min-h-[250px] sm:min-h-[380px] pb-1.5 sm:pb-2"
-                            >
-                                <template #item="{ element }">
-                                    <div class="tactile-well flex flex-col flex-1 min-w-[66px] sm:min-w-[96px] md:min-w-[102px] items-center gap-1.5 sm:gap-2.5 rounded-lg sm:rounded-xl p-1.5 sm:p-2">
+                            <div class="flex flex-row justify-between gap-1.5 sm:gap-3 overflow-x-auto min-h-[250px] sm:min-h-[380px] pb-1.5 sm:pb-2">
+                                <div
+                                    v-for="element in columns"
+                                    :key="element.index"
+                                    class="tactile-well flex flex-col flex-1 min-w-[66px] sm:min-w-[96px] md:min-w-[102px] items-center gap-1.5 sm:gap-2.5 rounded-lg sm:rounded-xl p-1.5 sm:p-2"
+                                >
                                         <!-- Score Header Badge (0-10) -->
                                         <div
                                             :class="getScoreColorClass(element.index)"
@@ -511,9 +509,8 @@ const getItemKey = (item: any) => item;
                                                 </li>
                                             </template>
                                         </draggable>
-                                    </div>
-                                </template>
-                            </draggable>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Unranked Items Pool & Aspect Controls Header -->
