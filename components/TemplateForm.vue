@@ -563,16 +563,16 @@ const handleSubmit = async () => {
 <template>
     <UCard class="bg-warm-900 border-[1.5px] border-warm-700/80 shadow-[0_24px_60px_rgba(12,10,7,0.65)]">
         <template #header>
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="tactile-well flex items-center justify-center shrink-0 p-2.5 rounded-2xl text-yellow-400 !border-yellow-500/30">
-                        <UIcon name="i-heroicons-pencil-square-20-solid" class="w-6 h-6" />
+            <div class="flex items-center justify-between gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div class="tactile-well flex items-center justify-center shrink-0 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl text-yellow-400 !border-yellow-500/30">
+                        <UIcon name="i-heroicons-pencil-square-20-solid" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
-                    <div>
-                        <h2 class="text-xl font-bold text-warm-50">
+                    <div class="min-w-0">
+                        <h2 class="text-base sm:text-xl font-bold text-warm-50 truncate">
                             {{ isUpdate ? "Atualizar Template" : "Novo Template" }}
                         </h2>
-                        <p class="text-xs text-warm-400">
+                        <p class="text-[11px] sm:text-xs text-warm-400 line-clamp-1">
                             {{ isUpdate ? "Altere as informações do seu template" : "Crie um novo tema de 0 a 10 para a comunidade" }}
                         </p>
                     </div>
@@ -581,262 +581,265 @@ const handleSubmit = async () => {
                     color="gray"
                     variant="ghost"
                     icon="i-heroicons-x-mark-20-solid"
-                    class="tactile-btn-secondary !p-1.5"
+                    class="tactile-btn-secondary !p-1.5 shrink-0"
                     @click="handleClose"
                 />
             </div>
         </template>
 
-        <form @submit.prevent="handleSubmit" class="space-y-4">
-            <UFormGroup label="Nome do template" required>
-                <UInput
-                    v-model="templateName"
-                    size="md"
-                    placeholder="Ex: Melhores Filmes de 2024"
-                    icon="i-heroicons-squares-2x2-20-solid"
-                    color="gray"
-                    required
-                />
-            </UFormGroup>
+        <form @submit.prevent="handleSubmit" class="space-y-4 sm:space-y-5">
+            <!-- Horizontal 2-column layout on desktop (lg+), vertical on mobile/tablet -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 items-start">
+                <!-- Left Column: Name, Description & Toggles -->
+                <div class="lg:col-span-5 space-y-3.5 sm:space-y-4">
+                    <UFormGroup label="Nome do template" required>
+                        <UInput
+                            v-model="templateName"
+                            size="md"
+                            placeholder="Ex: Melhores Filmes de 2024"
+                            icon="i-heroicons-squares-2x2-20-solid"
+                            color="gray"
+                            required
+                        />
+                    </UFormGroup>
 
-            <UFormGroup label="Descrição" required>
-                <UInput
-                    v-model="templateDescription"
-                    size="md"
-                    placeholder="Resumo do que consiste este ranking..."
-                    icon="i-heroicons-document-text-20-solid"
-                    color="gray"
-                    required
-                />
-            </UFormGroup>
+                    <UFormGroup label="Descrição" required>
+                        <UInput
+                            v-model="templateDescription"
+                            size="md"
+                            placeholder="Resumo do que consiste este ranking..."
+                            icon="i-heroicons-document-text-20-solid"
+                            color="gray"
+                            required
+                        />
+                    </UFormGroup>
 
-            <div class="tactile-well rounded-xl divide-y divide-warm-800/80">
-                <div class="flex items-center justify-between p-3.5">
-                    <div class="space-y-0.5 pr-3">
-                        <span class="text-sm font-semibold text-warm-100 block">Deixar público na comunidade?</span>
-                        <span class="text-xs text-warm-400 block">Outros usuários poderão encontrar e classificar seu template</span>
-                    </div>
-                    <UToggle
-                        v-model="templateVisibility"
-                        on-icon="i-heroicons-eye-20-solid"
-                        off-icon="i-heroicons-eye-slash-20-solid"
-                    />
-                </div>
-
-                <div
-                    class="flex items-center justify-between p-3.5 transition-opacity duration-200"
-                    :class="!templateVisibility ? 'opacity-50' : 'opacity-100'"
-                >
-                    <div class="space-y-0.5 pr-3">
-                        <span class="text-sm font-semibold text-warm-100 block">Mostrar nome do criador?</span>
-                        <span class="text-xs text-warm-400 block">
-                            {{ templateVisibility ? "Exibe seu nome e foto de perfil no card do template" : "Ative a opção pública acima para habilitar" }}
-                        </span>
-                    </div>
-                    <UToggle
-                        v-model="templateShowCreator"
-                        :disabled="!templateVisibility"
-                        on-icon="i-heroicons-user-20-solid"
-                        off-icon="i-heroicons-user-minus-20-solid"
-                    />
-                </div>
-            </div>
-
-            <UFormGroup :label="isUpdate ? 'Nova imagem de capa (opcional)' : 'Imagem de Capa (Obrigatório)'" required>
-                <UInput
-                    @change="handleFileSelected"
-                    type="file"
-                    name="cover"
-                    accept="image/*"
-                    size="md"
-                    color="gray"
-                    :required="!isUpdate"
-                />
-            </UFormGroup>
-
-            <!-- Existing Items (Draggable for Reordering, Captioning & Deletion) -->
-            <div v-if="isUpdate && existingItems.length" class="space-y-2 pt-1 pb-1">
-                <div class="flex items-center justify-between gap-2">
-                    <label class="text-xs font-bold text-warm-200 flex items-center gap-1.5 tabular-nums">
-                        <UIcon name="i-heroicons-bars-3-20-solid" class="text-yellow-400" />
-                        Itens Cadastrados ({{ existingItems.length }})
-                    </label>
-                    <span class="text-[11px] text-warm-400">Arraste para ordenar • clique em Aa para legendar</span>
-                </div>
-
-                <draggable
-                    v-model="existingItems"
-                    item-key="id"
-                    :animation="200"
-                    easing="cubic-bezier(0.22, 1, 0.36, 1)"
-                    ghost-class="ranking-drag-ghost"
-                    chosen-class="ranking-drag-chosen"
-                    tag="div"
-                    class="tactile-well grid grid-cols-4 sm:grid-cols-5 gap-2 p-2.5 rounded-xl max-h-52 overflow-y-auto"
-                >
-                    <template #item="{ element: item, index }">
-                        <div class="cursor-grab active:cursor-grabbing">
-                            <div class="tactile-item-cover group aspect-square bg-warm-900">
-                                <video
-                                    v-if="isVideoUrl(item.originalUrl)"
-                                    :src="item.originalUrl"
-                                    class="block w-full h-full object-cover pointer-events-none"
-                                    muted
-                                    preload="metadata"
-                                />
-                                <img
-                                    v-else-if="item.captionedPreviewUrl"
-                                    :src="item.captionedPreviewUrl"
-                                    class="block w-full h-full object-cover pointer-events-none"
-                                />
-                                <NuxtImg
-                                    v-else
-                                    :src="getExistingDisplayUrl(item)"
-                                    class="block w-full h-full object-cover pointer-events-none"
-                                    quality="75"
-                                    loading="lazy"
-                                />
-
-                                <div
-                                    v-if="isVideoUrl(item.originalUrl)"
-                                    class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
-                                >
-                                    <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
-                                </div>
-
-                                <button
-                                    v-else
-                                    type="button"
-                                    @click.stop="openCaptionEditorForExisting(item)"
-                                    class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold leading-tight border shadow-md transition-colors flex items-center gap-0.5"
-                                    :class="
-                                        item.caption
-                                            ? 'bg-yellow-400 hover:bg-yellow-300 text-ink border-yellow-600/60'
-                                            : 'bg-warm-950/90 hover:bg-warm-800 text-warm-100 border-warm-700/80'
-                                    "
-                                    :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
-                                >
-                                    Aa
-                                </button>
-
-                                <div class="absolute top-1 left-1 z-10 bg-warm-950/90 text-yellow-400 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums border border-warm-700/80 pointer-events-none">
-                                    #{{ index + 1 }}
-                                </div>
-                                <button
-                                    type="button"
-                                    @click.stop="removeExistingItem(index)"
-                                    class="absolute top-1 right-1 z-10 bg-[#3c2220]/95 hover:bg-[#522a27] text-red-300 p-1 rounded-md transition-colors border border-red-500/35 shadow-md"
-                                    title="Remover este item"
-                                >
-                                    <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5 text-red-400" />
-                                </button>
+                    <div class="tactile-well rounded-xl divide-y divide-warm-800/80">
+                        <div class="flex items-center justify-between gap-3 p-3 sm:p-3.5">
+                            <div class="space-y-0.5 min-w-0">
+                                <span class="text-xs sm:text-sm font-semibold text-warm-100 block">Deixar público na comunidade?</span>
+                                <span class="text-[11px] sm:text-xs text-warm-400 block leading-snug">Outros usuários poderão encontrar e classificar seu template</span>
                             </div>
+                            <UToggle
+                                v-model="templateVisibility"
+                                class="shrink-0"
+                                on-icon="i-heroicons-eye-20-solid"
+                                off-icon="i-heroicons-eye-slash-20-solid"
+                            />
                         </div>
-                    </template>
-                </draggable>
-            </div>
 
-            <!-- New Items Preview (Draggable for Reordering, Captioning & Deletion) -->
-            <div v-if="newItemsList.length" class="space-y-2 pt-1 pb-1">
-                <div class="flex items-center justify-between gap-2">
-                    <label class="text-xs font-bold text-warm-200 flex items-center gap-1.5 tabular-nums">
-                        <UIcon name="i-heroicons-bars-3-20-solid" class="text-yellow-400" />
-                        Novos Itens Selecionados ({{ newItemsList.length }})
-                    </label>
-                    <span class="text-[11px] text-warm-400">Arraste para ordenar • clique em Aa para legendar</span>
+                        <div
+                            class="flex items-center justify-between gap-3 p-3 sm:p-3.5 transition-opacity duration-200"
+                            :class="!templateVisibility ? 'opacity-50' : 'opacity-100'"
+                        >
+                            <div class="space-y-0.5 min-w-0">
+                                <span class="text-xs sm:text-sm font-semibold text-warm-100 block">Mostrar nome do criador?</span>
+                                <span class="text-[11px] sm:text-xs text-warm-400 block leading-snug">
+                                    {{ templateVisibility ? "Exibe seu nome e foto de perfil no card do template" : "Ative a opção pública acima para habilitar" }}
+                                </span>
+                            </div>
+                            <UToggle
+                                v-model="templateShowCreator"
+                                :disabled="!templateVisibility"
+                                class="shrink-0"
+                                on-icon="i-heroicons-user-20-solid"
+                                off-icon="i-heroicons-user-minus-20-solid"
+                            />
+                        </div>
+                    </div>
                 </div>
 
-                <draggable
-                    v-model="newItemsList"
-                    item-key="id"
-                    :animation="200"
-                    easing="cubic-bezier(0.22, 1, 0.36, 1)"
-                    ghost-class="ranking-drag-ghost"
-                    chosen-class="ranking-drag-chosen"
-                    tag="div"
-                    class="tactile-well grid grid-cols-4 sm:grid-cols-5 gap-2 p-2.5 rounded-xl max-h-52 overflow-y-auto"
-                >
-                    <template #item="{ element: item, index }">
-                        <div class="cursor-grab active:cursor-grabbing">
-                            <div class="tactile-item-cover group aspect-square bg-warm-900">
-                                <video
-                                    v-if="isNewItemVideo(item)"
-                                    :src="item.url"
-                                    class="block w-full h-full object-cover pointer-events-none"
-                                    muted
-                                    preload="metadata"
-                                />
-                                <img
-                                    v-else
-                                    :src="getNewDisplayUrl(item)"
-                                    class="block w-full h-full object-cover pointer-events-none"
-                                />
+                <!-- Right Column: Cover Upload, Items Grids & Items Upload -->
+                <div class="lg:col-span-7 space-y-3.5 sm:space-y-4 lg:border-l lg:border-warm-700/50 lg:pl-6">
+                    <UFormGroup :label="isUpdate ? 'Nova imagem de capa (opcional)' : 'Imagem de Capa (Obrigatório)'" required>
+                        <UInput
+                            @change="handleFileSelected"
+                            type="file"
+                            name="cover"
+                            accept="image/*"
+                            size="md"
+                            color="gray"
+                            :required="!isUpdate"
+                        />
+                    </UFormGroup>
 
-                                <div
-                                    v-if="isNewItemVideo(item)"
-                                    class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
-                                >
-                                    <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
-                                </div>
-
-                                <button
-                                    v-else
-                                    type="button"
-                                    @click.stop="openCaptionEditorForNew(item)"
-                                    class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold leading-tight border shadow-md transition-colors flex items-center gap-0.5"
-                                    :class="
-                                        item.caption
-                                            ? 'bg-yellow-400 hover:bg-yellow-300 text-ink border-yellow-600/60'
-                                            : 'bg-warm-950/90 hover:bg-warm-800 text-warm-100 border-warm-700/80'
-                                    "
-                                    :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
-                                >
-                                    Aa
-                                </button>
-
-                                <div class="absolute top-1 left-1 z-10 bg-warm-950/90 text-yellow-400 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums border border-warm-700/80 pointer-events-none">
-                                    #{{ (isUpdate ? existingItems.length : 0) + index + 1 }}
-                                </div>
-                                <button
-                                    type="button"
-                                    @click.stop="removeNewItem(index)"
-                                    class="absolute top-1 right-1 z-10 bg-[#3c2220]/95 hover:bg-[#522a27] text-red-300 p-1 rounded-md transition-colors border border-red-500/35 shadow-md"
-                                    title="Remover este item"
-                                >
-                                    <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5 text-red-400" />
-                                </button>
-                            </div>
+                    <!-- Existing Items (Draggable for Reordering, Captioning & Deletion) -->
+                    <div v-if="isUpdate && existingItems.length" class="space-y-2 pt-0.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <label class="text-xs font-bold text-warm-200 flex items-center gap-1.5 tabular-nums">
+                                <UIcon name="i-heroicons-bars-3-20-solid" class="text-yellow-400" />
+                                Itens Cadastrados ({{ existingItems.length }})
+                            </label>
+                            <span class="text-[10px] sm:text-[11px] text-warm-400">Arraste para ordenar • Aa para legendar</span>
                         </div>
-                    </template>
-                </draggable>
+
+                        <draggable
+                            v-model="existingItems"
+                            item-key="id"
+                            :animation="200"
+                            easing="cubic-bezier(0.22, 1, 0.36, 1)"
+                            ghost-class="ranking-drag-ghost"
+                            chosen-class="ranking-drag-chosen"
+                            tag="div"
+                            class="tactile-well grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2 p-2 sm:p-2.5 rounded-xl max-h-48 sm:max-h-56 overflow-y-auto"
+                        >
+                            <template #item="{ element: item, index }">
+                                <div class="cursor-grab active:cursor-grabbing">
+                                    <div class="tactile-item-cover group aspect-square bg-warm-900">
+                                        <video
+                                            v-if="isVideoUrl(item.originalUrl)"
+                                            :src="item.originalUrl"
+                                            class="block w-full h-full object-cover pointer-events-none"
+                                            muted
+                                            preload="metadata"
+                                        />
+                                        <img
+                                            v-else-if="item.captionedPreviewUrl"
+                                            :src="item.captionedPreviewUrl"
+                                            class="block w-full h-full object-cover pointer-events-none"
+                                        />
+                                        <NuxtImg
+                                            v-else
+                                            :src="getExistingDisplayUrl(item)"
+                                            class="block w-full h-full object-cover pointer-events-none"
+                                            quality="75"
+                                            loading="lazy"
+                                        />
+
+                                        <div
+                                            v-if="isVideoUrl(item.originalUrl)"
+                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                        >
+                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
+                                        </div>
+
+                                        <button
+                                            v-else
+                                            type="button"
+                                            @click.stop="openCaptionEditorForExisting(item)"
+                                            class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 text-[10px] font-extrabold leading-tight"
+                                            :class="item.caption ? 'tactile-icon-caption-active' : 'tactile-icon-caption'"
+                                            :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
+                                        >
+                                            Aa
+                                        </button>
+
+                                        <div class="absolute top-1 left-1 z-10 bg-warm-950/90 text-yellow-400 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums border border-warm-700/80 pointer-events-none">
+                                            #{{ index + 1 }}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            @click.stop="removeExistingItem(index)"
+                                            class="tactile-icon-danger absolute top-1 right-1 z-10 p-1"
+                                            title="Remover este item"
+                                        >
+                                            <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </draggable>
+                    </div>
+
+                    <!-- New Items Preview (Draggable for Reordering, Captioning & Deletion) -->
+                    <div v-if="newItemsList.length" class="space-y-2 pt-0.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <label class="text-xs font-bold text-warm-200 flex items-center gap-1.5 tabular-nums">
+                                <UIcon name="i-heroicons-bars-3-20-solid" class="text-yellow-400" />
+                                Novos Itens Selecionados ({{ newItemsList.length }})
+                            </label>
+                            <span class="text-[10px] sm:text-[11px] text-warm-400">Arraste para ordenar • Aa para legendar</span>
+                        </div>
+
+                        <draggable
+                            v-model="newItemsList"
+                            item-key="id"
+                            :animation="200"
+                            easing="cubic-bezier(0.22, 1, 0.36, 1)"
+                            ghost-class="ranking-drag-ghost"
+                            chosen-class="ranking-drag-chosen"
+                            tag="div"
+                            class="tactile-well grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2 p-2 sm:p-2.5 rounded-xl max-h-48 sm:max-h-56 overflow-y-auto"
+                        >
+                            <template #item="{ element: item, index }">
+                                <div class="cursor-grab active:cursor-grabbing">
+                                    <div class="tactile-item-cover group aspect-square bg-warm-900">
+                                        <video
+                                            v-if="isNewItemVideo(item)"
+                                            :src="item.url"
+                                            class="block w-full h-full object-cover pointer-events-none"
+                                            muted
+                                            preload="metadata"
+                                        />
+                                        <img
+                                            v-else
+                                            :src="getNewDisplayUrl(item)"
+                                            class="block w-full h-full object-cover pointer-events-none"
+                                        />
+
+                                        <div
+                                            v-if="isNewItemVideo(item)"
+                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                        >
+                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
+                                        </div>
+
+                                        <button
+                                            v-else
+                                            type="button"
+                                            @click.stop="openCaptionEditorForNew(item)"
+                                            class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 text-[10px] font-extrabold leading-tight"
+                                            :class="item.caption ? 'tactile-icon-caption-active' : 'tactile-icon-caption'"
+                                            :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
+                                        >
+                                            Aa
+                                        </button>
+
+                                        <div class="absolute top-1 left-1 z-10 bg-warm-950/90 text-yellow-400 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums border border-warm-700/80 pointer-events-none">
+                                            #{{ (isUpdate ? existingItems.length : 0) + index + 1 }}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            @click.stop="removeNewItem(index)"
+                                            class="tactile-icon-danger absolute top-1 right-1 z-10 p-1"
+                                            title="Remover este item"
+                                        >
+                                            <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </draggable>
+                    </div>
+
+                    <UFormGroup
+                        :label="isUpdate ? 'Adicionar novos itens (imagens e vídeos)' : 'Itens do Template (Fotos e Vídeos, no mínimo 10 itens)'"
+                        :required="!isUpdate && !newItemsList.length"
+                    >
+                        <UInput
+                            @change="handleFileSelected"
+                            type="file"
+                            name="items"
+                            accept="image/*,video/*"
+                            size="md"
+                            color="gray"
+                            multiple
+                            :required="!isUpdate && !newItemsList.length"
+                        />
+                        <p class="mt-1.5 text-[11px] sm:text-xs text-warm-400">Formato aceito: Fotos (PNG, JPG - máx 1MB) e Vídeos (MP4, WEBM - máx 10MB).</p>
+                    </UFormGroup>
+                </div>
             </div>
 
-            <UFormGroup
-                :label="isUpdate ? 'Adicionar novos itens (imagens e vídeos)' : 'Itens do Template (Fotos e Vídeos, no mínimo 10 itens)'"
-                :required="!isUpdate && !newItemsList.length"
-            >
-                <UInput
-                    @change="handleFileSelected"
-                    type="file"
-                    name="items"
-                    accept="image/*,video/*"
-                    size="md"
-                    color="gray"
-                    multiple
-                    :required="!isUpdate && !newItemsList.length"
-                />
-                <p class="mt-1.5 text-xs text-warm-400">Formato aceito: Fotos (PNG, JPG - máx 1MB) e Vídeos (MP4, WEBM - máx 10MB).</p>
-            </UFormGroup>
-
-            <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-warm-700/60">
+            <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-3.5 sm:pt-4 border-t border-warm-700/60">
                 <UButton
                     v-if="isUpdate"
                     @click.prevent.stop="deleteTemplate"
                     type="button"
-                    size="md"
+                    size="sm"
                     color="red"
                     variant="ghost"
-                    class="tactile-btn-danger px-4 font-semibold"
+                    class="tactile-btn-danger px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold"
                     :loading="isDeleting"
                     :disabled="isSaving"
                     icon="i-heroicons-trash-20-solid"
@@ -848,10 +851,10 @@ const handleSubmit = async () => {
                     v-if="isUpdate && targetTemplateId"
                     :to="`/ranking/${targetTemplateId}`"
                     type="button"
-                    size="md"
+                    size="sm"
                     color="gray"
                     variant="ghost"
-                    class="tactile-btn-secondary px-4 font-semibold"
+                    class="tactile-btn-secondary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold"
                     icon="i-heroicons-arrow-top-right-on-square-20-solid"
                 >
                     Classificar
@@ -859,9 +862,9 @@ const handleSubmit = async () => {
 
                 <UButton
                     type="submit"
-                    size="md"
+                    size="sm"
                     color="primary"
-                    class="tactile-btn-primary font-bold px-6"
+                    class="tactile-btn-primary font-bold px-4 py-1.5 sm:px-6 sm:py-2 text-xs sm:text-sm"
                     :loading="isSaving"
                     :disabled="isDeleting"
                 >
