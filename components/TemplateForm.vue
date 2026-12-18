@@ -105,11 +105,10 @@ watch(
     { immediate: true }
 );
 
-watch(templateVisibility, (isPublic) => {
-    if (!isPublic) {
-        templateShowCreator.value = false;
-    }
-});
+const handleVisibilityChange = (isPublic: boolean) => {
+    templateVisibility.value = isPublic;
+    templateShowCreator.value = isPublic;
+};
 
 // Cleanup blob URLs when unmounted
 onBeforeUnmount(() => {
@@ -621,7 +620,8 @@ const handleSubmit = async () => {
                                 <span class="text-[11px] sm:text-xs text-warm-400 block leading-snug">Outros usuários poderão encontrar e classificar seu template</span>
                             </div>
                             <UToggle
-                                v-model="templateVisibility"
+                                :model-value="templateVisibility"
+                                @update:model-value="handleVisibilityChange"
                                 class="shrink-0"
                                 on-icon="i-heroicons-eye-20-solid"
                                 off-icon="i-heroicons-eye-slash-20-solid"
@@ -678,6 +678,11 @@ const handleSubmit = async () => {
                             item-key="id"
                             :animation="200"
                             easing="cubic-bezier(0.22, 1, 0.36, 1)"
+                            filter=".no-drag, button, button *"
+                            :prevent-on-filter="false"
+                            :delay="150"
+                            :delay-on-touch-only="true"
+                            :touch-start-threshold="6"
                             ghost-class="ranking-drag-ghost"
                             chosen-class="ranking-drag-chosen"
                             tag="div"
@@ -716,8 +721,11 @@ const handleSubmit = async () => {
                                         <button
                                             v-else
                                             type="button"
-                                            @click.stop="openCaptionEditorForExisting(item)"
-                                            class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 text-[10px] font-extrabold leading-tight"
+                                            @pointerdown.stop
+                                            @mousedown.stop
+                                            @touchstart.stop
+                                            @click.prevent.stop="openCaptionEditorForExisting(item)"
+                                            class="no-drag touch-manipulation absolute bottom-1 right-1 z-20 min-w-[24px] min-h-[24px] px-1.5 py-0.5 text-[10px] font-extrabold leading-tight"
                                             :class="item.caption ? 'tactile-icon-caption-active' : 'tactile-icon-caption'"
                                             :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
                                         >
@@ -729,11 +737,14 @@ const handleSubmit = async () => {
                                         </div>
                                         <button
                                             type="button"
-                                            @click.stop="removeExistingItem(index)"
-                                            class="tactile-icon-danger absolute top-1 right-1 z-10 p-1"
+                                            @pointerdown.stop
+                                            @mousedown.stop
+                                            @touchstart.stop
+                                            @click.prevent.stop="removeExistingItem(index)"
+                                            class="no-drag touch-manipulation tactile-icon-danger absolute top-1 right-1 z-20 min-w-[24px] min-h-[24px] p-1"
                                             title="Remover este item"
                                         >
-                                            <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5" />
+                                            <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5 pointer-events-none" />
                                         </button>
                                     </div>
                                 </div>
@@ -756,6 +767,11 @@ const handleSubmit = async () => {
                             item-key="id"
                             :animation="200"
                             easing="cubic-bezier(0.22, 1, 0.36, 1)"
+                            filter=".no-drag, button, button *"
+                            :prevent-on-filter="false"
+                            :delay="150"
+                            :delay-on-touch-only="true"
+                            :touch-start-threshold="6"
                             ghost-class="ranking-drag-ghost"
                             chosen-class="ranking-drag-chosen"
                             tag="div"
@@ -787,8 +803,11 @@ const handleSubmit = async () => {
                                         <button
                                             v-else
                                             type="button"
-                                            @click.stop="openCaptionEditorForNew(item)"
-                                            class="absolute bottom-1 right-1 z-10 px-1.5 py-0.5 text-[10px] font-extrabold leading-tight"
+                                            @pointerdown.stop
+                                            @mousedown.stop
+                                            @touchstart.stop
+                                            @click.prevent.stop="openCaptionEditorForNew(item)"
+                                            class="no-drag touch-manipulation absolute bottom-1 right-1 z-20 min-w-[24px] min-h-[24px] px-1.5 py-0.5 text-[10px] font-extrabold leading-tight"
                                             :class="item.caption ? 'tactile-icon-caption-active' : 'tactile-icon-caption'"
                                             :title="item.caption ? 'Editar ou remover legenda' : 'Adicionar legenda'"
                                         >
@@ -800,11 +819,14 @@ const handleSubmit = async () => {
                                         </div>
                                         <button
                                             type="button"
-                                            @click.stop="removeNewItem(index)"
-                                            class="tactile-icon-danger absolute top-1 right-1 z-10 p-1"
+                                            @pointerdown.stop
+                                            @mousedown.stop
+                                            @touchstart.stop
+                                            @click.prevent.stop="removeNewItem(index)"
+                                            class="no-drag touch-manipulation tactile-icon-danger absolute top-1 right-1 z-20 min-w-[24px] min-h-[24px] p-1"
                                             title="Remover este item"
                                         >
-                                            <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5" />
+                                            <UIcon name="i-heroicons-trash-20-solid" class="w-3.5 h-3.5 pointer-events-none" />
                                         </button>
                                     </div>
                                 </div>
