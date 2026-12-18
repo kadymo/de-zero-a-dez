@@ -12,6 +12,15 @@ const toast = useToast();
 const isAuthenticated = computed(() => status.value === "authenticated");
 
 const aspectRatio = ref("square");
+const exportItemStyle = computed(() => {
+    if (aspectRatio.value === "poster") {
+        return { width: "66px", height: "88px" };
+    }
+    if (aspectRatio.value === "widescreen") {
+        return { width: "80px", height: "45px" };
+    }
+    return { width: "74px", height: "74px" };
+});
 const userSelectedAspectRatio = ref(false);
 const selectAspectRatio = (value: string) => {
     userSelectedAspectRatio.value = true;
@@ -465,7 +474,7 @@ const getItemKey = (item: any) => item;
                                             drag-class="ranking-drag-active"
                                             tag="ul"
                                             group="items"
-                                            class="w-full flex-1 flex flex-col items-center gap-1.5 sm:gap-2 min-h-[200px] sm:min-h-[320px] p-1 rounded-lg border border-dashed border-zinc-800 bg-zinc-900/40 overflow-y-auto"
+                                            class="w-full flex-1 flex flex-col items-center gap-1.5 sm:gap-2 min-h-[200px] sm:min-h-[320px] p-1 rounded-lg border border-dashed border-zinc-700 bg-zinc-900/40 overflow-y-auto"
                                         >
                                             <template #item="{ element: item }">
                                                 <li
@@ -787,9 +796,11 @@ const getItemKey = (item: any) => item;
                         <div
                             ref="exportCardRef"
                             class="w-[1200px] bg-warm-950 p-8 text-warm-100 font-sans border-[1.5px] border-warm-700/80 rounded-3xl space-y-6 shadow-2xl"
+                            class="w-[1280px] bg-warm-950 p-6 text-warm-100 font-sans border-[1.5px] border-warm-700/80 rounded-3xl space-y-6 shadow-2xl"
                         >
                             <!-- Poster Header -->
                             <div class="border-b border-warm-700/60 pb-6">
+                            <div class="border-b border-warm-700/60 pb-5">
                                 <div>
                                     <span class="text-xs font-bold uppercase tracking-[0.06em] text-yellow-400 block">
                                         Tema
@@ -802,10 +813,12 @@ const getItemKey = (item: any) => item;
 
                             <!-- 11 Horizontal Score Columns (0 to 10) HD Poster Layout -->
                             <div class="flex flex-row justify-between gap-3 p-4 rounded-2xl bg-warm-900 border-[1.5px] border-warm-700/70">
+                            <div class="flex flex-row justify-between gap-2 p-3 rounded-2xl bg-warm-900 border-[1.5px] border-warm-700/70">
                                 <div
                                     v-for="col in columns"
                                     :key="col.index"
                                     class="flex flex-col flex-1 min-w-[90px] items-center gap-2 rounded-xl bg-[#181613] p-2 border border-warm-700/60"
+                                    class="flex flex-col flex-1 min-w-0 items-center gap-2 rounded-xl bg-[#181613] p-1.5 border border-warm-700/60"
                                 >
                                     <!-- Score Badge Header -->
                                     <div
@@ -817,11 +830,13 @@ const getItemKey = (item: any) => item;
 
                                     <!-- Items inside column -->
                                     <div class="w-full flex-1 flex flex-col items-center gap-2 min-h-[300px] p-1.5 rounded-lg border border-dashed border-zinc-800/60 bg-zinc-900/40">
+                                    <div class="w-full flex-1 flex flex-col items-center gap-2 min-h-[300px] p-1 rounded-lg border border-dashed border-zinc-800/60 bg-zinc-900/40">
                                         <template v-for="item in col.items">
                                             <template v-if="item && item !== '/transparent.png'">
                                                 <div
                                                     :key="'cover-' + item"
                                                     class="tactile-item-cover flex-shrink-0"
+                                                    :style="exportItemStyle"
                                                 >
                                                     <video
                                                         v-if="isVideoUrl(item)"
@@ -831,17 +846,26 @@ const getItemKey = (item: any) => item;
                                                             'aspect-[3/4] h-20 w-15': aspectRatio === 'poster',
                                                             'aspect-video h-12 w-20': aspectRatio === 'widescreen'
                                                         }"
+                                                        :style="exportItemStyle"
                                                         class="block object-cover"
                                                         muted
                                                         preload="metadata"
                                                     />
                                                     <img
+                                                    <div
                                                         v-else
                                                         :src="item"
                                                         :class="{
                                                             'h-16 w-16': aspectRatio === 'square',
                                                             'aspect-[3/4] h-20 w-15': aspectRatio === 'poster',
                                                             'aspect-video h-12 w-20': aspectRatio === 'widescreen'
+                                                        role="img"
+                                                        :style="{
+                                                            ...exportItemStyle,
+                                                            backgroundImage: `url(${JSON.stringify(item)})`,
+                                                            backgroundSize: 'cover',
+                                                            backgroundPosition: 'center',
+                                                            backgroundRepeat: 'no-repeat'
                                                         }"
                                                         class="block object-cover"
                                                     />
