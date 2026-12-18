@@ -92,7 +92,7 @@ const shouldShowCreator = (template: ExtendedTemplate) => {
                             />
                             <UIcon v-else name="i-heroicons-user-circle-20-solid" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-warm-500 shrink-0" />
                             <span class="truncate max-w-[115px] font-medium text-warm-400">
-                                {{ shouldShowCreator(template) ? template.user?.name : "Comunidade" }}
+                                {{ shouldShowCreator(template) ? template.user?.name : "Usuário anônimo" }}
                             </span>
                         </div>
 
