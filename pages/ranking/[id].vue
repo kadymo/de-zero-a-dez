@@ -12,6 +12,11 @@ const toast = useToast();
 const isAuthenticated = computed(() => status.value === "authenticated");
 
 const aspectRatio = ref("square");
+const userSelectedAspectRatio = ref(false);
+const selectAspectRatio = (value: string) => {
+    userSelectedAspectRatio.value = true;
+    aspectRatio.value = value;
+};
 const aspectRatioOptions = [
     {
         name: "square",
@@ -84,6 +89,109 @@ watch([template, storedUploads], () => {
         columns.value = cleanColumns(columns.value);
     }
 }, { immediate: true });
+
+const classifyAspectRatio = (width: number, height: number): "square" | "poster" | "widescreen" => {
+    if (!width || !height) return "square";
+    const ratio = width / height;
+    const targets: Array<{ key: "square" | "poster" | "widescreen"; value: number }> = [
+        { key: "poster", value: 3 / 4 },
+        { key: "square", value: 1 },
+        { key: "widescreen", value: 16 / 9 }
+    ];
+
+    let best: "square" | "poster" | "widescreen" = "square";
+    let minDist = Number.POSITIVE_INFINITY;
+
+    for (const target of targets) {
+        const dist = Math.abs(Math.log(ratio / target.value));
+        if (dist < minDist) {
+            minDist = dist;
+            best = target.key;
+        }
+    }
+
+    return best;
+};
+
+const probeMediaAspectRatio = (url: string): Promise<"square" | "poster" | "widescreen" | null> => {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = (result: "square" | "poster" | "widescreen" | null) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(result);
+        };
+
+        const timer = setTimeout(() => finish(null), 4000);
+
+        if (isVideoUrl(url)) {
+            const video = document.createElement("video");
+            video.preload = "metadata";
+            video.muted = true;
+            video.onloadedmetadata = () => finish(classifyAspectRatio(video.videoWidth, video.videoHeight));
+            video.onerror = () => finish(null);
+            video.src = url;
+        } else {
+            const img = new Image();
+            img.onload = () => finish(classifyAspectRatio(img.naturalWidth, img.naturalHeight));
+            img.onerror = () => finish(null);
+            img.src = url;
+        }
+    });
+};
+
+const detectIdealAspectRatio = async (itemUrls: string[]) => {
+    if (!process.client || userSelectedAspectRatio.value) return;
+    const sample = itemUrls.filter((u) => u && u !== "/transparent.png").slice(0, 15);
+    if (!sample.length) return;
+
+    const results = await Promise.all(sample.map((url) => probeMediaAspectRatio(url)));
+    if (userSelectedAspectRatio.value) return;
+
+    const counts: Record<"square" | "poster" | "widescreen", number> = {
+        square: 0,
+        poster: 0,
+        widescreen: 0
+    };
+
+    for (const res of results) {
+        if (res) counts[res] += 1;
+    }
+
+    const total = counts.square + counts.poster + counts.widescreen;
+    if (!total) return;
+
+    let winner: "square" | "poster" | "widescreen" = "square";
+    let maxVotes = counts.square;
+
+    if (counts.poster > maxVotes) {
+        maxVotes = counts.poster;
+        winner = "poster";
+    }
+    if (counts.widescreen > maxVotes) {
+        winner = "widescreen";
+    }
+
+    aspectRatio.value = winner;
+};
+
+watch(
+    () => route.params.id,
+    () => {
+        userSelectedAspectRatio.value = false;
+    }
+);
+
+watch(
+    () => template.value?.items,
+    (items) => {
+        if (process.client && Array.isArray(items) && items.length) {
+            detectIdealAspectRatio(items);
+        }
+    },
+    { immediate: true }
+);
 
 const modal = ref(false);
 const shareModal = ref(false);
@@ -458,7 +566,7 @@ const getItemKey = (item: any) => item;
                                         <button
                                             v-for="option in aspectRatioOptions"
                                             :key="option.name"
-                                            @click="aspectRatio = option.value"
+                                            @click="selectAspectRatio(option.value)"
                                             :class="[
                                                 aspectRatio === option.value
                                                     ? 'tactile-btn-classify !rounded-lg font-bold'
