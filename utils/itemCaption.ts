@@ -325,32 +325,24 @@ export function drawCaptionedImageToCanvas(
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = Math.max(1, Math.round(fontSize * 0.02));
 
-    const getLineMetrics = (text: string) => {
-        const metrics = ctx.measureText(text);
-        const ascent =
-            typeof metrics.actualBoundingBoxAscent === "number" && metrics.actualBoundingBoxAscent > 0
-                ? metrics.actualBoundingBoxAscent
-                : fontSize * 0.72;
-        const descent =
-            typeof metrics.actualBoundingBoxDescent === "number"
-                ? metrics.actualBoundingBoxDescent
-                : 0;
-        return { ascent, descent, height: ascent + descent };
-    };
+    // Measure cap-height using accent-free, descender-free uppercase glyphs ("HXM0")
+    // so accents (Á, É, Ã, Ç, etc.) never shift the vertical position of the text.
+    const capMetrics = ctx.measureText("HXM0");
+    const capHeight =
+        typeof capMetrics.actualBoundingBoxAscent === "number" && capMetrics.actualBoundingBoxAscent > 0
+            ? capMetrics.actualBoundingBoxAscent
+            : fontSize * 0.72;
 
     if (lines.length === 1) {
-        const m = getLineMetrics(lines[0]);
-        const baselineY = bannerY + (bannerHeight - m.height) / 2 + m.ascent;
+        const baselineY = bannerY + (bannerHeight + capHeight) / 2;
         ctx.fillText(lines[0], width / 2, baselineY);
     } else {
-        const m1 = getLineMetrics(lines[0]);
-        const m2 = getLineMetrics(lines[1]);
         const lineGap = Math.round(fontSize * 0.16);
-        const totalBlockHeight = m1.height + lineGap + m2.height;
+        const totalBlockHeight = capHeight * 2 + lineGap;
         const blockTop = bannerY + (bannerHeight - totalBlockHeight) / 2;
 
-        const baseline1 = blockTop + m1.ascent;
-        const baseline2 = blockTop + m1.height + lineGap + m2.ascent;
+        const baseline1 = blockTop + capHeight;
+        const baseline2 = blockTop + capHeight * 2 + lineGap;
 
         ctx.fillText(lines[0], width / 2, baseline1);
         ctx.fillText(lines[1], width / 2, baseline2);
