@@ -190,7 +190,7 @@ const handleClose = () => {
                         class="tactile-input w-full px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm resize-none leading-snug"
                     />
                     <p class="text-[10px] sm:text-[11px] text-warm-400 leading-relaxed">
-                        Exibido em caixa alta com a fonte <span class="text-warm-200 font-medium">Special Gothic Condensed One</span>. Nomes longos quebram automaticamente em 2 linhas centralizadas (você também pode pressionar Enter para escolher a quebra).
+                        Exibido em caixa alta com a fonte <span class="text-warm-200 font-medium">Staatliches</span>. Nomes longos quebram automaticamente em 2 linhas centralizadas (você também pode pressionar Enter para escolher a quebra).
                     </p>
                 </div>
 

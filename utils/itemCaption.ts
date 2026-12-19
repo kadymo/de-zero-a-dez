@@ -22,7 +22,7 @@ export interface StoredItemMetadata {
 
 export type ItemMetadataMap = Record<string, StoredItemMetadata>;
 
-export const CAPTION_FONT_NAME = "Special Gothic Condensed One";
+export const CAPTION_FONT_NAME = "Staatliches";
 export const CAPTION_FONT_STACK = `"${CAPTION_FONT_NAME}", "Arial Narrow", "Impact", sans-serif`;
 
 export const CAPTION_THEMES: CaptionTheme[] = [
@@ -101,7 +101,7 @@ export async function ensureCaptionFontLoaded(): Promise<void> {
                 if (typeof FontFace !== "undefined") {
                     const latinFace = new FontFace(
                         CAPTION_FONT_NAME,
-                        'url("/fonts/SpecialGothicCondensedOne-latin.woff2") format("woff2")',
+                        'url("/fonts/Staatliches-latin.woff2") format("woff2")',
                         {
                             weight: "400",
                             style: "normal",
@@ -111,7 +111,7 @@ export async function ensureCaptionFontLoaded(): Promise<void> {
                     );
                     const latinExtFace = new FontFace(
                         CAPTION_FONT_NAME,
-                        'url("/fonts/SpecialGothicCondensedOne-latin-ext.woff2") format("woff2")',
+                        'url("/fonts/Staatliches-latin-ext.woff2") format("woff2")',
                         {
                             weight: "400",
                             style: "normal",
@@ -315,7 +315,7 @@ export function drawCaptionedImageToCanvas(
     ctx.fillStyle = edgeGrad;
     ctx.fillRect(0, bannerY, width, bannerHeight);
 
-    // Draw crisp centered white text in Special Gothic Condensed One
+    // Draw crisp centered white text in Staatliches
     ctx.font = `400 ${fontSize}px ${CAPTION_FONT_STACK}`;
     ctx.fillStyle = "#FFFFFF";
     ctx.textAlign = "center";
