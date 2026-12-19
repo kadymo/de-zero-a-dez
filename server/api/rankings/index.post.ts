@@ -2,7 +2,7 @@ import { getServerSession } from "#auth";
 import { prisma } from "@/server/lib/prisma";
 
 export default defineEventHandler(async (event) => {
-    const { templateId, columns } = await readBody(event);
+    const { templateId, columns, tierRows } = await readBody(event);
 
     const session = await getServerSession(event);
 
@@ -22,11 +22,13 @@ export default defineEventHandler(async (event) => {
     const rankingIsAlreadySaved = user?.rankings.find((r) => r.templateId === templateId);
 
     if (rankingIsAlreadySaved) {
+        const updateData: Record<string, any> = {};
+        if (columns !== undefined) updateData.columns = columns;
+        if (tierRows !== undefined) updateData.tierRows = tierRows;
+
         await prisma.ranking.update({
             where: { id: rankingIsAlreadySaved.id },
-            data: {
-                columns
-            }
+            data: updateData
         });
 
         return;
@@ -36,7 +38,8 @@ export default defineEventHandler(async (event) => {
         data: {
             userId: user!.id,
             templateId,
-            columns
+            columns: columns ?? [],
+            ...(tierRows !== undefined ? { tierRows } : {})
         }
     });
 });

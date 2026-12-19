@@ -87,6 +87,7 @@ model Ranking {
   userId     String
   templateId String
   columns    Json
+  tierRows   Json?
   createdAt  DateTime @default(now())
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
