@@ -391,6 +391,28 @@
         inset 0 -1px 0 rgba(133, 92, 4, 0.3);
 }
 
+/* Tactile Play Badge for Video Items */
+.tactile-icon-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--brand-yellow);
+    color: var(--warm-ink);
+    border: 1.5px solid var(--brand-yellow-border);
+    border-radius: 8px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -2px 0 rgba(133, 92, 4, 0.5);
+    transition:
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease;
+}
+
+.group:hover .tactile-icon-play {
+    background-color: var(--brand-yellow-hover);
+    transform: translateY(-1px) scale(1.04);
+}
+
 /* ==========================================================================
    Recessed Tactile Inputs & File Inputs
    ========================================================================== */

@@ -537,9 +537,9 @@ const getItemKey = (item: any) => item;
 
                                                         <div
                                                             v-if="isVideoUrl(item)"
-                                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-0.5 sm:p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                                            class="tactile-icon-play absolute bottom-1 right-1 z-10 w-5 h-5 sm:w-6 sm:h-6 pointer-events-none"
                                                         >
-                                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                            <UIcon name="i-heroicons-play-solid" class="w-2.5 h-2.5 sm:w-3 sm:h-3 translate-x-[0.5px]" />
                                                         </div>
                                                     </div>
                                                 </li>
@@ -641,9 +641,9 @@ const getItemKey = (item: any) => item;
 
                                             <div
                                                 v-if="isVideoUrl(item)"
-                                                class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-0.5 sm:p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                                class="tactile-icon-play absolute bottom-1 right-1 z-10 w-5 h-5 sm:w-6 sm:h-6 pointer-events-none"
                                             >
-                                                <UIcon name="i-heroicons-play-solid" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                <UIcon name="i-heroicons-play-solid" class="w-2.5 h-2.5 sm:w-3 sm:h-3 translate-x-[0.5px]" />
                                             </div>
                                         </div>
                                     </li>

@@ -713,9 +713,9 @@ const handleSubmit = async () => {
 
                                         <div
                                             v-if="isVideoUrl(item.originalUrl)"
-                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                            class="tactile-icon-play absolute bottom-1 right-1 z-10 w-6 h-6 pointer-events-none"
                                         >
-                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
+                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3 translate-x-[0.5px]" />
                                         </div>
 
                                         <button
@@ -795,9 +795,9 @@ const handleSubmit = async () => {
 
                                         <div
                                             v-if="isNewItemVideo(item)"
-                                            class="absolute bottom-1 right-1 z-10 bg-yellow-400 text-ink p-1 rounded-md border border-yellow-600/50 pointer-events-none shadow-sm"
+                                            class="tactile-icon-play absolute bottom-1 right-1 z-10 w-6 h-6 pointer-events-none"
                                         >
-                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3" />
+                                            <UIcon name="i-heroicons-play-solid" class="w-3 h-3 translate-x-[0.5px]" />
                                         </div>
 
                                         <button
