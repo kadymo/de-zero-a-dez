@@ -604,6 +604,18 @@ input[type="file"]::-webkit-file-upload-button:hover,
     box-shadow: 0 16px 32px rgba(10, 8, 5, 0.68);
 }
 
+/* Smooth Tier List row drag feedback */
+.tier-row-ghost {
+    opacity: 0.35;
+}
+
+.tier-row-chosen {
+    border-color: rgba(234, 179, 8, 0.72) !important;
+    box-shadow:
+        0 12px 26px rgba(10, 8, 5, 0.55),
+        0 0 0 2px rgba(234, 179, 8, 0.25) !important;
+}
+
 /* ==========================================================================
    Tactile Template Cards, Pills & Warm Surfaces
    ========================================================================== */
